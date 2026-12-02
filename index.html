@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>COMMERZ BANK OTP SYSTEM</title>
+  
+  <!-- 👇 تگ‌های PWA (برای تبدیل به اپلیکیشن) 👇 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <!-- 👆 پایان تگ‌های PWA 👆 -->
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      background: #000000 !important;
+    }
+    body.logged-in {
+      background: url('images/employee-bg.png') no-repeat center center fixed !important;
+      background-size: cover !important;
+    }
+    #app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99999;
+      background: #000000;
+    }
+
+    /* ===== استایل دکمه چت ===== */
+    #chatBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 65px;
+      height: 65px;
+      background: #000;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4);
+      border: 2px solid #ffd700;
+      cursor: pointer;
+      z-index: 99998;
+      transition: transform 0.2s;
+      overflow: hidden;
+    }
+    #chatBtn:active { transform: scale(0.9); }
+    #chatBtn img { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; }
+
+    /* ===== استایل کادر چت ===== */
+    #chatBox {
+      display: none; 
+      position: fixed; 
+      bottom: 90px; 
+      right: 20px; 
+      width: calc(100% - 40px); 
+      max-width: 350px; 
+      height: 400px;
+      background: rgba(15, 15, 30, 0.95); 
+      backdrop-filter: blur(15px); 
+      border: 1px solid #00bcd4;
+      border-radius: 20px; 
+      z-index: 99998; 
+      flex-direction: column; 
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* 👇 تنظیم موقعیت کد OTP دقیقاً وسط صفحه 👇 */
+    #otpNotification {
+      top: 50% !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) scale(0.8) !important;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+      border-radius: 20px !important;
+    }
+    #otpNotification.show {
+      top: 50% !important;
+      transform: translate(-50%, -50%) scale(1) !important;
+      opacity: 1;
+    }
+
+    /* 👇 استایل اختصاصی پنجره سند (Notice) 👇 */
+    #employeeReceiptOverlay {
+      display: none; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.85); 
+      backdrop-filter: blur(10px); 
+      z-index: 100000; 
+      justify-content: center; 
+      align-items: center; 
+      padding: 20px;
+    }
+    .notice-box {
+      background: rgba(0,20,15,0.95); 
+      border: 1px solid #00ff88; 
+      border-radius: 15px; 
+      padding: 25px; 
+      max-width: 400px; 
+      width: 100%; 
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0,255,136,0.2);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* 👇 انیمیشن‌های جدید برای لوگو و متن 👇 */
+    @keyframes rotateLogo {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
+      50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4); }
+      100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
+    }
+
+    /* 👇 انیمیشن ظاهر شدن حروف (Typewriter) 👇 */
+    @keyframes typeLetter {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    .commerz-logo-animated {
+      width: 110px; 
+      height: 110px; 
+      object-fit: cover; 
+      border-radius: 50%; 
+      border: 3px solid #ffd700; 
+      background: #000;
+      animation: rotateLogo 6s infinite linear, pulseGlow 2s infinite ease-in-out; 
+    }
+
+    .commerz-text-container {
+      display: flex;
+      justify-content: center;
+      gap: 2px; /* فاصله بین حروف */
+      font-family: 'Courier New', monospace;
+      font-size: 28px; 
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 10px rgba(255,215,0,0.5);
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    .commerz-text-container span {
+      opacity: 0; /* در ابتدا مخفی هستند */
+      animation: typeLetter 0.5s ease-out forwards;
+    }
+
+    /* تنظیم تاخیر برای هر حرف (یکی یکی ظاهر می‌شوند) */
+    .commerz-text-container span:nth-child(1) { animation-delay: 0.5s; }
+    .commerz-text-container span:nth-child(2) { animation-delay: 0.7s; }
+    .commerz-text-container span:nth-child(3) { animation-delay: 0.9s; }
+    .commerz-text-container span:nth-child(4) { animation-delay: 1.1s; }
+    .commerz-text-container span:nth-child(5) { animation-delay: 1.3s; }
+    .commerz-text-container span:nth-child(6) { animation-delay: 1.5s; }
+    .commerz-text-container span:nth-child(7) { animation-delay: 1.7s; }
+    .commerz-text-container span:nth-child(8) { animation-delay: 1.9s; }
+    .commerz-text-container span:nth-child(9) { animation-delay: 2.1s; }
+    .commerz-text-container span:nth-child(10) { animation-delay: 2.3s; }
+    .commerz-text-container span:nth-child(11) { animation-delay: 2.5s; }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH SCREEN CONTAINER -->
+  <div id="app"></div>
+
+  <!-- OTP NOTIFICATION FROM TOP -->
+  <div id="otpNotification" style="display:none; position:fixed; left:50%; transform:translateX(-50%); z-index:10001; background:rgba(0,20,15,0.98); backdrop-filter:blur(20px); border:1px solid rgba(0,255,136,0.3); border-radius:0 0 20px 20px; padding:18px 28px; text-align:center; min-width:300px; box-shadow:0 10px 40px rgba(0,0,0,0.9), 0 0 30px rgba(0,255,136,0.15);">
+    <div style="color:#00ff88; font-family:'Courier New',monospace; font-size:11px; letter-spacing:3px; margin-bottom:8px;">🔐 COMMERZ BANK OTP</div>
+    <div id="otpNotificationCode" style="color:#00bcd4; font-family:'Courier New',monospace; font-size:32px; font-weight:bold; letter-spacing:8px;"></div>
+    <div style="color:rgba(255,255,255,0.3); font-size:10px; margin-top:6px;">This code will expire in 30 seconds</div>
+  </div>
+
+  <!-- 👇 پنجره نمایش سند (Notice) 👇 -->
+  <div id="employeeReceiptOverlay">
+    <div class="notice-box">
+      <div style="color:#00bcd4; font-size:18px; font-weight:bold; margin-bottom:5px;">📄 OFFICIAL NOTICE</div>
+      <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:20px;">Commerzbank Notification</div>
+      
+      <div style="background:rgba(0,255,136,0.05); border:1px dashed rgba(0,255,136,0.3); border-radius:10px; padding:15px; margin-bottom:20px; text-align:left;">
+        <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">DATE:</div>
+        <div id="empNoticeDate" style="color:#fff; font-size:14px; margin-bottom:15px;">---</div>
+
+        <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">PROFIT AMOUNT:</div>
+        <div id="empNoticeProfit" style="color:#00ff88; font-size:22px; font-weight:bold; margin-bottom:15px;">€0</div>
+
+        <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">TAX AMOUNT:</div>
+        <div id="empNoticeTax" style="color:#ff9800; font-size:18px; font-weight:bold;">€0</div>
+      </div>
+
+      <button onclick="acknowledgeNotice()" style="width:100%; padding:15px; background:#00ff88; color:#000; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">
+        ✅ I HAVE READ THIS NOTICE
+      </button>
+    </div>
+  </div>
+
+  <!-- LOGIN OVERLAY -->
+  <div id="loginOverlay" style="display:none;">
+    
+    <!-- 👇 بخش انیمیشن و لوگو (بالاتر آمد) 👇 -->
+    <div style="position: absolute; top: 5%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 10;">
+      
+      <!-- نوشته کومرزبانک که حروف آن یکی یکی ظاهر می‌شوند -->
+      <div class="commerz-text-container">
+        <span>C</span><span>O</span><span>M</span><span>M</span><span>E</span><span>R</span><span>Z</span><span>B</span><span>A</span><span>N</span><span>K</span>
+      </div>
+      
+      <!-- لوگوی چرخشی -->
+      <img src="images/commerz-logo.jpg" alt="Commerzbank Logo" class="commerz-logo-animated">
+      
+    </div>
+    <!-- 👆 پایان بخش لوگو 👆 -->
+
+    <!-- کادر شیشه‌ای لاگین (کمی پایین‌تر آمده) -->
+    <div class="glass-panel" style="margin-top: 200px;"> 
+      <div class="glass-title">COMMERZ BANK SYSTEM</div>
+      <div class="glass-subtitle">Secure Access Portal</div>
+      <input id="loginId" type="text" placeholder="Employee ID" class="glass-input" autocomplete="off">
+      <input id="loginPassword" type="password" placeholder="Password" class="glass-input" autocomplete="off">
+      <button onclick="handleLogin()" class="glass-btn">🔐 SIGN IN</button>
+      <div id="loginError" class="error-text" style="display:none;">Invalid ID or Password</div>
+    </div>
+  </div>
+
+  <!-- OTP VERIFY PANEL -->
+  <div id="otpOverlay" style="display:none;">
+    <div class="glass-panel" style="max-width:400px;">
+      <div class="glass-title">COMMERZ BANK OTP</div>
+      <div class="glass-subtitle">Enter the 6-digit code sent to your device</div>
+      <div class="otp-inputs">
+        <input type="text" maxlength="1" class="otp-digit" id="otp1" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+        <input type="text" maxlength="1" class="otp-digit" id="otp2" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+        <input type="text" maxlength="1" class="otp-digit" id="otp3" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+        <input type="text" maxlength="1" class="otp-digit" id="otp4" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+        <input type="text" maxlength="1" class="otp-digit" id="otp5" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+        <input type="text" maxlength="1" class="otp-digit" id="otp6" oninput="otpAutoFocus(this)" onkeydown="otpKeyDown(event, this)" onpaste="otpPaste(event)">
+      </div>
+      <button onclick="verifyOTP()" class="glass-btn">✓ VERIFY CODE</button>
+      <button id="resendBtn" onclick="resendOTP()" class="glass-btn" style="background:rgba(255,255,255,0.05); color:#00bcd4; margin-top:8px;">📤 RESEND CODE</button>
+      <div id="otpTimer" class="timer-text">⏳ 30s</div>
+      <div id="otpError" class="error-text" style="display:none;">Invalid verification code</div>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" style="display:none;">
+    <div class="glass-panel" style="text-align:center;">
+      <div class="glass-title" style="margin-bottom:20px;">SECURE CONNECTION</div>
+      <div style="width:60px; height:60px; border:3px solid rgba(0,255,136,0.2); border-top:3px solid #00ff88; border-radius:50%; margin:0 auto 15px; animation: spin 1s linear infinite;"></div>
+      <div class="glass-subtitle" style="margin-bottom:0;">Establishing secure channel...</div>
+      <div style="font-size:11px; color:rgba(0,255,136,0.4); margin-top:8px;">Please wait</div>
+    </div>
+  </div>
+
+  <!-- WELCOME OVERLAY -->
+  <div id="welcomeOverlay" style="display:none;">
+    <div style="background:rgba(0,20,15,0.6); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(0,255,136,0.2); border-radius:20px; padding:30px 25px; text-align:center;">
+      <div style="font-family:'Courier New',monospace; font-size:24px; font-weight:bold; color:#00ff88; letter-spacing:3px; margin-bottom:10px; text-shadow:0 0 20px rgba(0,255,136,0.5);">COMMERZ</div>
+      <div style="font-family:'Courier New',monospace; font-size:20px; font-weight:bold; color:#00ff88; letter-spacing:2px; margin-bottom:15px; text-shadow:0 0 20px rgba(0,255,136,0.5);">BANK SYSTEM</div>
+      <div style="width:50px; height:2px; background:rgba(0,255,136,0.5); margin:0 auto 15px;"></div>
+      <div style="font-family:'Courier New',monospace; font-size:11px; color:rgba(0,255,136,0.5); letter-spacing:2px;">SECURE ACCESS GRANTED</div>
+    </div>
+  </div>
+
+  <!-- CUSTOM ALERT OVERLAY -->
+  <div id="customAlertOverlay" style="display:none;">
+    <div class="glass-panel" style="max-width:380px;">
+      <div class="glass-title" id="alertTitle">COMMERZ BANK SYSTEM</div>
+      <div class="glass-subtitle" id="alertMessage" style="margin-bottom:20px;"></div>
+      <button onclick="closeCustomAlert()" class="glass-btn">OK</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" style="display:none; width:100%;">
+    <div id="modeSwitchContainer" style="display: none;">
+      <div class="mode-switch">
+        <button id="empModeBtn" class="mode-btn active" onclick="switchMode('employee')">👤 Employee</button>
+        <button id="admModeBtn" class="mode-btn" onclick="switchMode('admin')">🛡️ Admin</button>
+      </div>
+    </div>
+    <div class="container" id="appContainer"></div>
+  </div>
+
+  <!-- ===== ربات چت پشتیبانی ===== -->
+  <div id="chatBtn" onclick="toggleChat()">
+      <img src="images/bot-icon.png" alt="Bot">
+  </div>
+
+  <div id="chatBox">
+    <div style="background: rgba(0,188,212,0.2); padding: 15px; border-bottom: 1px solid rgba(0,188,212,0.3); display: flex; justify-content: space-between; align-items: center;">
+      <div style="color: #00bcd4; font-weight: bold; font-size: 15px;">🤖 Commerzbank Support</div>
+      <div onclick="toggleChat()" style="color: #ff5252; cursor: pointer; font-size: 20px; font-weight: bold;">×</div>
+    </div>
+
+    <div id="chatMessages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+      <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
+        Hello! I am the Commerzbank Support Bot. How can I help you today? (e.g., balance, card, pin)
+      </div>
+    </div>
+
+    <div style="padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex;">
+      <input id="chatInput" type="text" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()" style="flex: 1; padding: 10px; border-radius: 20px; border: 1px solid #333; background: #000; color: #fff; outline: none;">
+      <button onclick="sendMessage()" style="background: #00bcd4; color: #fff; border: none; padding: 0 15px; border-radius: 20px; margin-left: 10px; cursor: pointer; font-weight: bold;">➤</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChat() {
+      const chatBox = document.getElementById('chatBox');
+      if (chatBox.style.display === 'none' || chatBox.style.display === '') {
+        chatBox.style.display = 'flex';
+      } else {
+        chatBox.style.display = 'none';
+      }
+    }
+
+    let waitingForId = false;
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const msgContainer = document.getElementById('chatMessages');
+
+      msgContainer.innerHTML += `
+        <div style="background: #00bcd4; color: #000; padding: 10px; border-radius: 10px 10px 0 10px; align-self: flex-end; max-width: 85%; font-size: 13px; font-weight: 500;">
+            ${msg}
+        </div>
+      `;
+      input.value = '';
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+
+      const lowerMsg = msg.toLowerCase();
+
+      if (waitingForId) {
+        waitingForId = false; 
+        if (msg === "1795954644608") {
+          msgContainer.innerHTML += `
+            <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;" id="loadingMsg">
+                Please wait a moment... <span style="animation: blink 1s infinite;">⏳</span>
+            </div>
+          `;
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+
+          setTimeout(() => {
+            const loadingMsg = document.getElementById('loadingMsg');
+            if (loadingMsg) loadingMsg.remove();
+
+            const finalReply = `Dear Employee,<br><br>
+            Your card has been deactivated due to the expiration of its validity date. The bank has attempted to contact you multiple times by phone and has also sent notifications to your email, but you have not responded.<br><br>
+            Due to security policies, we have suspended your card and app access. You must visit your bank in person to request a new card. After your new card is issued, please make sure to update your App ID and Password immediately.`;
+            
+            msgContainer.innerHTML += `
+              <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px; line-height: 1.5;">
+                  ${finalReply}
+              </div>
+            `;
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+          }, 5000);
+
+        } else {
+          msgContainer.innerHTML += `
+            <div style="background: rgba(255,82,82,0.2); color: #ff5252; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px; border: 1px solid #ff5252;">
+                ❌ Invalid Employee ID. Please check and try again.
+            </div>
+          `;
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+          waitingForId = true; 
+        }
+        return; 
+      }
+
+      if (lowerMsg.includes('thanks') || lowerMsg.includes('thank you') || lowerMsg.includes('مرسی') || lowerMsg.includes('ممنون')) {
+        msgContainer.innerHTML += `
+          <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
+              You're welcome! Thank you for reaching out to Commerzbank.
+          </div>
+        `;
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+        return; 
+      }
+
+      if (lowerMsg.includes('closed') || lowerMsg.includes('offline') || lowerMsg.includes('بسته') || lowerMsg.includes('افلاین') || lowerMsg.includes('چرا کارت') || lowerMsg.includes('blocked')) {
+        waitingForId = true;
+        msgContainer.innerHTML += `
+          <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
+              Please provide your Employee ID so I can check the status of your account.
+          </div>
+        `;
+      } 
+      else {
+        let botReply = "I'm sorry, I didn't understand that. Please try asking about your 'balance', 'card', or 'pin'.";
+        if (lowerMsg.includes('balance') || lowerMsg.includes('موجودی')) {
+          botReply = "To check your balance, please check your employee dashboard.";
+        } else if (lowerMsg.includes('hello') || lowerMsg.includes('hi') || lowerMsg.includes('سلام')) {
+          botReply = "Hello! How can I assist you with your Commerzbank account today?";
+        }
+        msgContainer.innerHTML += `
+          <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
+              ${botReply}
+          </div>
+        `;
+      }
+      
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+  </script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  
+  <script src="earth.js"></script>
+  <script src="app.js"></script>
+
+  <!-- 👇 اسکریپت فعال‌سازی PWA و Service Worker 👇 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(registration => {
+            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+          })
+          .catch(err => {
+            console.log('ServiceWorker registration failed: ', err);
+          });
+      });
+    }
+  </script>
+  <!-- 👆 پایان اسکریپت PWA 👆 -->
+
+</body>
+</html>
