@@ -16,6 +16,9 @@
   <style>
     body {
       background: #000000 !important;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
     }
     body.logged-in {
       background: url('images/employee-bg.png') no-repeat center center fixed !important;
@@ -143,36 +146,6 @@
       animation: rotateLogo 6s infinite linear, pulseGlow 2s infinite ease-in-out; 
     }
 
-    .commerz-text-container {
-      display: flex;
-      justify-content: center;
-      gap: 2px; /* فاصله بین حروف */
-      font-family: 'Courier New', monospace;
-      font-size: 28px; 
-      font-weight: bold;
-      color: #ffd700;
-      text-shadow: 0 0 10px rgba(255,215,0,0.5);
-      margin-bottom: 15px;
-      letter-spacing: 1px;
-    }
-
-    .commerz-text-container span {
-      opacity: 0; /* در ابتدا مخفی هستند */
-      animation: typeLetter 0.5s ease-out forwards;
-    }
-
-    /* تنظیم تاخیر برای هر حرف (یکی یکی ظاهر می‌شوند) */
-    .commerz-text-container span:nth-child(1) { animation-delay: 0.5s; }
-    .commerz-text-container span:nth-child(2) { animation-delay: 0.7s; }
-    .commerz-text-container span:nth-child(3) { animation-delay: 0.9s; }
-    .commerz-text-container span:nth-child(4) { animation-delay: 1.1s; }
-    .commerz-text-container span:nth-child(5) { animation-delay: 1.3s; }
-    .commerz-text-container span:nth-child(6) { animation-delay: 1.5s; }
-    .commerz-text-container span:nth-child(7) { animation-delay: 1.7s; }
-    .commerz-text-container span:nth-child(8) { animation-delay: 1.9s; }
-    .commerz-text-container span:nth-child(9) { animation-delay: 2.1s; }
-    .commerz-text-container span:nth-child(10) { animation-delay: 2.3s; }
-    .commerz-text-container span:nth-child(11) { animation-delay: 2.5s; }
   </style>
 </head>
 <body>
@@ -289,69 +262,6 @@
     </div>
   </div>
 
-  <!-- 👇 کارت مجازی سه بعدی (Virtual Card) 👇 -->
-  <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 380px; margin: 20px auto; perspective: 1000px; z-index: 100;">
-    <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
-      
-      <!-- افکت نور انعکاسی -->
-      <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
-
-      <!-- ردیف بالا: لوگو و چیپ -->
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2;">
-        <!-- لوگوی کومرزبانک (مثلث) با هندل کردن خطای عکس -->
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <div style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #000; display:flex; justify-content:center; align-items:center; overflow:hidden;">
-            <img src="images/commerz-logo.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:20px; height:20px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
-          </div>
-          <span style="color: #000; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 1px;">COMMERZBANK</span>
-        </div>
-        <!-- لوگوی مسترکارت -->
-        <div style="display: flex; align-items: center;">
-          <div style="width: 25px; height: 25px; background: #eb001b; border-radius: 50%; opacity: 0.9; margin-right: -10px;"></div>
-          <div style="width: 25px; height: 25px; background: #f79e1b; border-radius: 50%; opacity: 0.9;"></div>
-        </div>
-      </div>
-
-      <!-- چیپ کارت -->
-      <div style="position: absolute; top: 70px; left: 20px; width: 45px; height: 35px; background: linear-gradient(135deg, #eee 0%, #999 100%); border-radius: 6px; border: 1px solid #777; z-index: 2; display: flex; flex-direction: column; justify-content: space-around; padding: 3px; box-sizing: border-box;">
-        <div style="width: 100%; height: 1px; background: #777;"></div>
-        <div style="width: 100%; height: 1px; background: #777;"></div>
-        <div style="width: 100%; height: 1px; background: #777;"></div>
-      </div>
-
-      <!-- شماره کارت -->
-      <div style="position: absolute; bottom: 65px; left: 20px; color: #000; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; z-index: 2; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">
-        <span id="vCardNumber">•••• •••• •••• ••••</span>
-      </div>
-
-      <!-- ردیف پایین: نام و تاریخ و CVV -->
-      <div style="position: absolute; bottom: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;">
-        <div>
-          <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Card Holder</div>
-          <div id="vCardName" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">YOUR NAME</div>
-        </div>
-        <div style="display: flex; gap: 15px;">
-          <div>
-            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Expires</div>
-            <div id="vCardExpiry" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">MM/YY</div>
-          </div>
-          <div>
-            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">CVV2</div>
-            <div id="vCardCvv" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">***</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- 👆 پایان کارت مجازی 👆 -->
-  <!-- 👇 انیمیشن نوشته کومرزبانک 👇 -->
-<div class="commerz-ticker-container">
-  <div class="commerz-ticker-text">COMMERZBANK &nbsp;&nbsp;&nbsp; SECURE BANKING &nbsp;&nbsp;&nbsp; COMMERZBANK &nbsp;&nbsp;&nbsp; GERMANY</div>
-</div>
-<!-- 👆 پایان انیمیشن 👆 -->
-
-<!-- MAIN APP -->
-
   <!-- MAIN APP -->
   <div id="mainApp" style="display:none; width:100%;">
     <div id="modeSwitchContainer" style="display: none;">
@@ -360,6 +270,99 @@
         <button id="admModeBtn" class="mode-btn" onclick="switchMode('admin')">🛡️ Admin</button>
       </div>
     </div>
+
+    <!-- 👇 کارت مجازی سه بعدی (Virtual Card) 👇 -->
+    <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 380px; margin: 10px auto 0 auto; perspective: 1000px; z-index: 100;">
+      <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
+        
+        <!-- افکت نور انعکاسی -->
+        <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
+
+        <!-- ردیف بالا: لوگو و چیپ -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2;">
+          <!-- لوگوی کومرزبانک (مثلث) با هندل کردن خطای عکس -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #000; display:flex; justify-content:center; align-items:center; overflow:hidden;">
+              <img src="images/commerz-logo.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:20px; height:20px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
+            </div>
+            <span style="color: #000; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 1px;">COMMERZBANK</span>
+          </div>
+          <!-- لوگوی مسترکارت -->
+          <div style="display: flex; align-items: center;">
+            <div style="width: 25px; height: 25px; background: #eb001b; border-radius: 50%; opacity: 0.9; margin-right: -10px;"></div>
+            <div style="width: 25px; height: 25px; background: #f79e1b; border-radius: 50%; opacity: 0.9;"></div>
+          </div>
+        </div>
+
+        <!-- چیپ کارت -->
+        <div style="position: absolute; top: 70px; left: 20px; width: 45px; height: 35px; background: linear-gradient(135deg, #eee 0%, #999 100%); border-radius: 6px; border: 1px solid #777; z-index: 2; display: flex; flex-direction: column; justify-content: space-around; padding: 3px; box-sizing: border-box;">
+          <div style="width: 100%; height: 1px; background: #777;"></div>
+          <div style="width: 100%; height: 1px; background: #777;"></div>
+          <div style="width: 100%; height: 1px; background: #777;"></div>
+        </div>
+
+        <!-- شماره کارت -->
+        <div style="position: absolute; bottom: 65px; left: 20px; color: #000; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; z-index: 2; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">
+          <span id="vCardNumber">•••• •••• •••• ••••</span>
+        </div>
+
+        <!-- ردیف پایین: نام و تاریخ و CVV -->
+        <div style="position: absolute; bottom: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;">
+          <div>
+            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Card Holder</div>
+            <div id="vCardName" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">YOUR NAME</div>
+          </div>
+          <div style="display: flex; gap: 15px;">
+            <div>
+              <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Expires</div>
+              <div id="vCardExpiry" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">MM/YY</div>
+            </div>
+            <div>
+              <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">CVV2</div>
+              <div id="vCardCvv" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">***</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 👆 پایان کارت مجازی 👆 -->
+
+    <!-- 👇 نوار انیمیشن نوشته کومرزبانک با لوگو و ستاره 👇 -->
+    <div class="commerz-ticker-container">
+      <div class="commerz-ticker-text">
+        
+        <!-- گروه اول (شامل متن، لوگو و ستاره) -->
+        <div class="ticker-group">
+          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+          <span>COMMERZBANK</span>
+          <span class="ticker-star">✦</span>
+        </div>
+
+        <!-- گروه دوم -->
+        <div class="ticker-group">
+          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+          <span>SECURE BANKING</span>
+          <span class="ticker-star">✦</span>
+        </div>
+
+        <!-- گروه سوم (تکرار گروه اول برای ایجاد لوپ بی‌نهایت) -->
+        <div class="ticker-group">
+          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+          <span>COMMERZBANK</span>
+          <span class="ticker-star">✦</span>
+        </div>
+
+        <!-- گروه چهارم (تکرار گروه دوم) -->
+        <div class="ticker-group">
+          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+          <span>SECURE BANKING</span>
+          <span class="ticker-star">✦</span>
+        </div>
+
+      </div>
+    </div>
+    <!-- 👆 پایان انیمیشن 👆 -->
+
     <div class="container" id="appContainer"></div>
   </div>
 
