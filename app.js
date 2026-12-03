@@ -37,7 +37,7 @@ let otpTimerInterval = null;
 let otpSecondsLeft = 30;
 let employees = [];
 let currentMode = 'employee';
-window.currentEmployeeId = null; // متغیر سراسری برای نگهداری آیدی کارمند
+window.currentEmployeeId = null;
 
 // ==========================================
 // EMPLOYEES CRUD
@@ -93,7 +93,7 @@ async function showSplashScreen() {
 }
 
 // ==========================================
-// 👇 انیمیشن لودینگ (تغییر یافته به کومرزبانک آلمان) 👇
+// 👇 انیمیشن لودینگ 👇
 // ==========================================
 function startSplashAnimation(resolve) { 
   const messages = [
@@ -110,39 +110,28 @@ function startSplashAnimation(resolve) {
   
   document.getElementById("app").innerHTML = `
   <div class="splash-screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vw;background:#000000;color:#00ff88;font-family:'Courier New',monospace;padding:20px;box-sizing:border-box;position:fixed;top:0;left:0;z-index:99999;">
-    
-    <!-- خط اول: COMMERZBANK -->
     <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;max-width:350px;">
       ${["C","O","M","M","E","R","Z","B","A","N","K"].map((char,i)=>`<div id="charBox_${i}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
     </div>
-    
-    <!-- خط دوم: GERMANY -->
     <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;">
       ${["G","E","R","M","A","N","Y"].map((char,i)=>`<div id="charBox_${i+11}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
     </div>
-    
-    <!-- خط سوم: APP -->
     <div style="display:flex;gap:3px;margin-bottom:25px;justify-content:center;flex-wrap:wrap;">
       ${["A","P","P"].map((char,i)=>`<div id="charBox_${i+18}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
     </div>
-    
     <div style="font-size:9px;color:rgba(0,255,136,0.3);margin-bottom:20px;letter-spacing:2px;">SECURE BANKING SYSTEM</div>
-    
     <div style="font-size:10px;color:rgba(0,255,136,0.2);margin-bottom:20px;letter-spacing:3px;">─── SYSTEM INITIALIZATION ───</div>
-    
     <div id="typingText" style="font-size:13px;min-height:150px;color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.15);font-family:'Courier New',monospace;text-align:left;letter-spacing:1px;margin-bottom:20px;line-height:1.8;width:85%;max-width:350px;">
       <span id="cursor" style="display:inline-block;width:2px;height:16px;background:#00ff88;animation:blink 0.8s infinite;"></span>
     </div>
-    
     <div style="width:60%;max-width:300px;height:3px;background:rgba(0,255,136,0.06);border-radius:2px;overflow:hidden;border:1px solid rgba(0,255,136,0.03);">
       <div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#00ff88,#00c853,#00ff88);background-size:200% 100%;animation:progressGlow 1.5s ease-in-out infinite;border-radius:2px;transition:width 0.3s;"></div>
     </div>
-    
     <div style="margin-top:12px;font-size:10px;color:rgba(0,255,136,0.35);letter-spacing:2px;"><span id="progressText">0%</span></div>
   </div>
   <style>@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}@keyframes progressGlow{0%{background-position:200% 0}100%{background-position:-200% 0}}.char-active{background:rgba(0,255,136,0.2)!important;border-color:#00ff88!important;color:#00ff88!important;box-shadow:0 0 25px rgba(0,255,136,0.25)!important;transform:scale(1.05)}</style>`; 
   
-  const totalChars = 21; // (11 + 7 + 3)
+  const totalChars = 21; 
   let currentCharIndex = 0; 
   const typingElement = document.getElementById('typingText'), progressBar = document.getElementById('progressBar'), progressText = document.getElementById('progressText'); 
   
@@ -184,24 +173,15 @@ function startSplashAnimation(resolve) {
 window.alert = function(msg) { showCustomAlert(msg); };
 
 // ==========================================
-// LOGIN - SIMPLE VERSION (NO AUTH REQUIRED)
+// LOGIN
 // ==========================================
 async function handleLogin() {
-  if (!navigator.onLine) {
-    showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR');
-    return;
-  }
-  
+  if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; }
   const id = document.getElementById('loginId').value.trim();
   const pass = document.getElementById('loginPassword').value.trim();
   const error = document.getElementById('loginError');
+  if (!id || !pass) { error.style.display = 'block'; return; }
   
-  if (!id || !pass) {
-    error.style.display = 'block';
-    return;
-  }
-  
-  // ADMIN LOGIN
   if (id === 'dani' && pass === '19831983') {
     currentMode = 'admin';
     window.isAdmin = true;
@@ -210,36 +190,21 @@ async function handleLogin() {
     return;
   }
   
-  // EMPLOYEE LOGIN - check from Database
   try {
     const snap = await db.ref("employees").once("value");
     const list = snap.val();
     let emp = null;
-    
-    if (Array.isArray(list)) {
-      emp = list.find(e => e && e.id === id);
-    } else {
-      emp = Object.values(list).find(e => e && e.id === id);
-    }
-    
-    if (!emp) {
-      error.style.display = 'block';
-      return;
-    }
-    
-    if (emp.password && emp.password !== pass) {
-      error.style.display = 'block';
-      return;
-    }
+    if (Array.isArray(list)) { emp = list.find(e => e && e.id === id); } else { emp = Object.values(list).find(e => e && e.id === id); }
+    if (!emp) { error.style.display = 'block'; return; }
+    if (emp.password && emp.password !== pass) { error.style.display = 'block'; return; }
     
     currentMode = 'employee';
     window.isAdmin = false;
     currentUser = { type: 'employee', emp: emp };
-    window.currentEmployeeId = id; // 👈 ذخیره آیدی کارمند در متغیر سراسری
+    window.currentEmployeeId = id; 
     
     document.getElementById('loginOverlay').style.display = 'none';
     showOTPOverlay();
-    
   } catch(e) {
     console.error('Login error:', e);
     error.style.display = 'block';
@@ -271,14 +236,11 @@ function verifyOTP() {
           window.isAdmin = false; 
           switchMode('employee'); 
           
-          // 👈 بعد از لاگین موفق کارمند، کارت مجازی را نمایش می‌دهیم 👈
           setTimeout(() => {
-            if (typeof initVirtualCard === 'function') {
-              initVirtualCard();
-            }
+            if (typeof initVirtualCard === 'function') initVirtualCard();
+            if (typeof openSettingsPanel === 'function') openSettingsPanel();
           }, 500);
 
-          // 👈 سیستم شنود سند را روشن میکنیم 👈
           if (typeof listenForEmployeeNotice === 'function') {
               listenForEmployeeNotice();
           }
@@ -304,22 +266,18 @@ function adminInput(icon, label, name, currentValue) { return `<div class="admin
 async function toggleLine(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineEnabled = !emp.documents.lineEnabled; await db.ref("employees/" + empId + "/documents/lineEnabled").set(emp.documents.lineEnabled); renderAllCards(); }
 
 // ==========================================
-// 👇 بخش نمایش سند (NOTICE) برای کارمند 👇
+// 👇 بخش نمایش سند (NOTICE) 👇
 // ==========================================
 function listenForEmployeeNotice() {
     if (!window.currentEmployeeId) return;
-
     db.ref("employees/" + window.currentEmployeeId + "/notice").on("value", (snapshot) => {
         const noticeData = snapshot.val();
         const overlay = document.getElementById("employeeReceiptOverlay");
-        
         if (!overlay) return; 
-
         if (noticeData && noticeData.active === true) {
             overlay.style.display = "flex";
             document.getElementById("empNoticeProfit").innerText = "€" + noticeData.profit.toLocaleString();
             document.getElementById("empNoticeTax").innerText = "€" + noticeData.tax.toLocaleString();
-            
             if (noticeData.date) {
                 const dateObj = new Date(noticeData.date);
                 document.getElementById("empNoticeDate").innerText = dateObj.toLocaleString();
@@ -332,10 +290,8 @@ function listenForEmployeeNotice() {
 
 async function acknowledgeNotice() {
     if (!window.currentEmployeeId) return;
-
     await window.db.ref("employees/" + window.currentEmployeeId + "/notice/active").set(false);
     document.getElementById("employeeReceiptOverlay").style.display = "none";
-
     const customAlertHTML = `
         <div id="customMasterCardAlert" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:100001; display:flex; justify-content:center; align-items:center; font-family:'Courier New',monospace;">
             <div style="background:rgba(0,20,15,0.95); border:1px solid #00ff88; border-radius:15px; padding:25px; max-width:350px; width:90%; text-align:center; box-shadow:0 0 30px rgba(0,255,136,0.2);">
@@ -352,9 +308,6 @@ async function acknowledgeNotice() {
     `;
     document.body.insertAdjacentHTML('beforeend', customAlertHTML);
 }
-// ==========================================
-// پایان بخش سند
-// ==========================================
 
 // ==========================================
 // 👇 کارت مجازی سه بعدی 👇
@@ -363,16 +316,11 @@ function initVirtualCard() {
     const cardContainer = document.getElementById('virtualCardContainer');
     const card = document.getElementById('virtualCard');
     const shine = document.getElementById('cardShine');
-
     if (!cardContainer || !card) return;
 
-    // 1. نمایش کارت اگر کارمند لاگین کرده باشد
     if (!window.isAdmin && currentUser && currentUser.emp) {
         cardContainer.style.display = 'block';
-
-        // 2. پر کردن اطلاعات کارت با دیتای کارمند
         const emp = currentUser.emp;
-        
         const cardNum = emp.cardNumber || "0000000000000000";
         document.getElementById('vCardNumber').innerText = cardNum.replace(/(.{4})/g, '$1 ').trim();
         document.getElementById('vCardName').innerText = (emp.name || "UNKNOWN").toUpperCase();
@@ -380,26 +328,15 @@ function initVirtualCard() {
         document.getElementById('vCardCvv').innerText = emp.ccv2 || "***";
     }
 
-    // 3. افکت حرکت سه بعدی (Tilt Effect)
     function handleMove(e) {
         const rect = card.getBoundingClientRect();
         let x, y;
-        if (e.type === 'touchmove') {
-            x = e.touches[0].clientX;
-            y = e.touches[0].clientY;
-        } else {
-            x = e.clientX;
-            y = e.clientY;
-        }
-
+        if (e.type === 'touchmove') { x = e.touches[0].clientX; y = e.touches[0].clientY; } else { x = e.clientX; y = e.clientY; }
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-
         const rotateX = ((y - centerY) / (rect.height / 2)) * -15;
         const rotateY = ((x - centerX) / (rect.width / 2)) * 15;
-
         card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-
         const shineX = ((x - rect.left) / rect.width) * 100;
         const shineY = ((y - rect.top) / rect.height) * 100;
         shine.style.background = `radial-gradient(circle at ${shineX}% ${shineY}%, rgba(255,255,255,0.6) 0%, transparent 60%)`;
@@ -416,13 +353,50 @@ function initVirtualCard() {
     card.addEventListener('touchmove', handleMove);
     card.addEventListener('touchend', handleLeave);
 }
-// ==========================================
-// پایان کارت مجازی
-// ==========================================
-
 
 // ==========================================
-// LINE PAGE (بدون Server Load)
+// 👇 پنل تنظیمات و پروفایل 👇
+// ==========================================
+function openSettingsPanel() {
+    if (!window.isAdmin) { document.getElementById('settingsBtn').style.display = 'flex'; }
+    if (currentUser && currentUser.emp) {
+        document.getElementById('profileName').innerText = (currentUser.emp.name || 'UNKNOWN').toUpperCase();
+        document.getElementById('profileId').innerText = "ID: " + currentUser.emp.id;
+    }
+}
+
+function toggleSettings() {
+    const overlay = document.getElementById('settingsOverlay');
+    if (overlay.style.display === 'flex') { overlay.style.display = 'none'; } else { overlay.style.display = 'flex'; }
+}
+
+async function changePassword() {
+    if (!currentUser || !currentUser.emp) return;
+    const newPass = prompt("Enter new password (min 6 characters):");
+    if (!newPass) return;
+    if (newPass.length < 6) { alert("❌ Password must be at least 6 characters!"); return; }
+    try {
+        await db.ref("employees/" + currentUser.emp.id + "/password").set(newPass);
+        currentUser.emp.password = newPass; 
+        alert("✅ Password updated successfully!");
+    } catch(e) { console.error(e); alert("❌ Error updating password."); }
+}
+
+function toggleDarkMode() { alert("Theme toggled! (Feature in development)"); }
+
+function logoutUser() {
+    if (confirm("Are you sure you want to logout?")) {
+        window.isAdmin = false; currentUser = null; window.currentEmployeeId = null;
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('settingsBtn').style.display = 'none';
+        document.getElementById('virtualCardContainer').style.display = 'none';
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('loginId').value = ''; document.getElementById('loginPassword').value = '';
+    }
+}
+
+// ==========================================
+// LINE PAGE
 // ==========================================
 function openLinePage(empId) { 
   const emp = employees.find(e => e.id == empId); 
@@ -458,26 +432,57 @@ async function toggleSignalBar(empId) { const e = employees.find(x => x.id == em
 
 function startSessionTimer() { if (window.sessionInterval) clearInterval(window.sessionInterval); let s = 0; window.sessionInterval = setInterval(() => { s++; const el = document.getElementById("sessionTime"); if (el) { const h = String(Math.floor(s / 3600)).padStart(2, '0'), m = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), sec = String(s % 60).padStart(2, '0'); el.textContent = `${h}:${m}:${sec}`; } }, 1000); }
 
+// ==========================================
+// RENDER CARDS (با تم طلایی و متن مشکی)
+// ==========================================
 function renderCard(emp, isAdmin) {
   const docs = emp.documents || {};
   let fieldsHtml = '';
+  
   if (isAdmin) {
     fieldsHtml = `${adminInput("🆔","ID","id",emp.id)}${adminInput("📘","Passport","passport",emp.passport)}${adminInput("👤","Name","name",emp.name)}${adminInput("💰","Salary","salary",emp.salary)}${adminInput("💵","Balance","balance",emp.balance)}${adminInput("🏦","IBAN","iban",emp.iban)}${adminInput("💳","Card Number","cardNumber",emp.cardNumber)}${adminInput("📁","Account","account",emp.account)}${adminInput("📅","Expiry","expiry",emp.expiry)}${adminInput("🔐","CCV2","ccv2",emp.ccv2)}${adminInput("📍","ZIP","zip",emp.zip)}${adminInput("📱","Phone","phone",emp.phone)}${adminInput("🏦","Bank","Bank",emp.Bank||"")}${adminInput("🔑","Password","password",emp.password||"123456")}`;
   } else {
     const balanceDisplay = (emp && emp.activationInProgress) ? "€0.00 (Processing...)" : formatNumber(emp ? emp.balance || 0 : 0);
     const expiryDisplay = (emp && emp.activationInProgress) ? "0000/00/00 (Processing...)" : (emp.expiry || "0000/00/00");
-    fieldsHtml = `${row("🆔","ID",emp.id)}${row("📘","Passport",emp.passport)}${row("👤","Name",emp.name)}${row("💰","Salary",formatNumber(emp.salary))}${row("💵","Balance",balanceDisplay)}${row("📅","Expiry",expiryDisplay)}${row("🏦","IBAN",emp.iban)}${row("💳","Card Number",emp.cardNumber)}${row("📁","Account",emp.account)}${row("🔐","CCV2",emp.ccv2)}${row("📍","ZIP",emp.zip)}${row("📱","Phone",emp.phone)}${row("🏦","Bank",emp.Bank||"-")}`;
+    
+    // 👇 تم طلایی برای فیلدها (متن مشکی) 👇
+    const glassRow = (icon, label, value) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.15);">
+        <div style="color:rgba(0,0,0,0.7); font-size:13px; font-weight:bold; letter-spacing:1px;">${icon} ${label}</div>
+        <div style="color:#000000; font-size:14px; font-weight:bold; font-family:'Courier New', monospace;">${value}</div>
+      </div>
+    `;
+
+    fieldsHtml = `
+      ${glassRow("🆔","ID",emp.id)}
+      ${glassRow("📘","Passport",emp.passport)}
+      ${glassRow("👤","Name",emp.name)}
+      ${glassRow("💰","Salary",formatNumber(emp.salary))}
+      ${glassRow("💵","Balance",balanceDisplay)}
+      ${glassRow("📅","Expiry",expiryDisplay)}
+      ${glassRow("🏦","IBAN",emp.iban)}
+      ${glassRow("💳","Card Number",emp.cardNumber)}
+      ${glassRow("📁","Account",emp.account)}
+      ${glassRow("🔐","CCV2",emp.ccv2)}
+      ${glassRow("📍","ZIP",emp.zip)}
+      ${glassRow("📱","Phone",emp.phone)}
+      ${glassRow("🏦","Bank",emp.Bank||"-")}
+    `;
   }
+  
   let lineHtml = '', adminButtons = '';
   if (isAdmin) {
     lineHtml = `<button class="line-btn ${docs.lineEnabled?'active':'inactive'}" onclick="toggleLine('${emp.id}')">${docs.lineEnabled?'🟢 Active':'🔴 Inactive'}</button>`;
     adminButtons = `<div class="btn-group"><button class="btn btn-save" onclick="saveEmployee('${emp.id}')">💾 Save</button><button class="btn btn-delete" onclick="deleteEmployee('${emp.id}')">🗑 Delete</button></div>`;
   } else {
     const lineStatus = docs.lineEnabled ? '🟢 LINE ACTIVE' : (emp.activationInProgress ? '⏳ ACTIVATING...' : '🔴 LINE INACTIVE');
-    lineHtml = `<div class="line-status ${docs.lineEnabled?'active':'inactive'}"><span>${lineStatus}</span></div>`;
+    lineHtml = `<div class="line-status" style="background:rgba(0,0,0,0.1); border:1px solid rgba(0,0,0,0.3); color:#000; padding:10px; border-radius:10px; text-align:center; font-weight:bold; font-size:14px; box-shadow:0 0 10px rgba(0,0,0,0.1);"><span>${lineStatus}</span></div>`;
   }
-  return `<div class="card" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section">${lineHtml}</div></div>`;
+  
+  // کارت اصلی طلایی
+  return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
 }
+
 window.checkLineActivation = async function(empId) {
     const snap = await db.ref("lineActivations/" + empId).once("value");
     const data = snap.val();
@@ -516,6 +521,7 @@ window.checkLineActivation = async function(empId) {
     }
     return { status: 'counting', remaining, total: data.duration, progress: Math.floor(((data.duration - remaining) / data.duration) * 100), minutes: Math.floor(remaining / 60000), seconds: Math.floor((remaining % 60000) / 1000) };
 };
+
 async function showActivationCountdown(empId) {
     const data = await checkLineActivation(empId);
     if (!data) return '';
@@ -533,7 +539,7 @@ function renderAllCards() {
   if (employees.length === 0) { html += '<div class="no-data">⛔ No employees found</div>'; }
   else { if (isAdmin) { employees.forEach(emp => { html += renderCard(emp, isAdmin); }); } else { const empId = currentUser?.emp?.id; const emp = employees.find(e => e.id == empId); if (emp) { html += renderCard(emp, false); html += `<div id="activationCountdown" style="margin-top:15px;"></div>`; } } }
   if (isAdmin) { employees.forEach(emp => { const isLocked = emp?.documents?.lineLocked || false; html += `<div class="card" style="text-align:center;margin-top:10px;background:rgba(0,188,212,0.05);border:1px solid rgba(0,188,212,0.2);"><div style="font-size:14px;font-weight:bold;color:#00bcd4;margin-bottom:8px;">📡 LINE - ${emp.id}</div><button onclick="openLinePage('${emp.id}')" style="width:100%;padding:10px;background:#00bcd4;color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:5px;">📡 OPEN LINE</button><button onclick="toggleLineLock('${emp.id}')" style="width:100%;padding:10px;background:${isLocked?'#ff5252':'#00c853'};color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">${isLocked?'🔒 LOCKED':'🔓 UNLOCKED'}</button></div>`; }); }
-  else { const empId = currentUser?.emp?.id; const emp = employees.find(e => e.id == empId); if (emp) { const isLocked = emp?.documents?.lineLocked || false; html += `<div class="card" style="text-align:center;margin-top:20px;background:rgba(0,188,212,0.05);border:1px solid rgba(0,188,212,0.2);"><div style="font-size:18px;font-weight:bold;color:#00bcd4;margin-bottom:10px;">📡 LINE</div>${isLocked ? `<div style="padding:10px;background:rgba(255,82,82,0.1);border-radius:8px;border:1px solid rgba(255,82,82,0.3);"><span style="color:#ff5252;font-weight:bold;">🔒 LINE IS LOCKED</span></div>` : `<button onclick="openLinePage('${empId}')" style="width:100%;padding:10px;background:#00bcd4;color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📡 OPEN LINE</button>`}</div>`; } }
+  else { const empId = currentUser?.emp?.id; const emp = employees.find(e => e.id == empId); if (emp) { const isLocked = emp?.documents?.lineLocked || false; html += `<div class="card" style="text-align:center;margin-top:20px;background:rgba(10,25,47,0.7);border:1px solid rgba(100,200,255,0.3);"><div style="font-size:18px;font-weight:bold;color:#00bcd4;margin-bottom:10px;">📡 LINE</div>${isLocked ? `<div style="padding:10px;background:rgba(255,82,82,0.1);border-radius:8px;border:1px solid rgba(255,82,82,0.3);"><span style="color:#ff5252;font-weight:bold;">🔒 LINE IS LOCKED</span></div>` : `<button onclick="openLinePage('${empId}')" style="width:100%;padding:10px;background:#00bcd4;color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📡 OPEN LINE</button>`}</div>`; } }
   container.innerHTML = html;
   if (!isAdmin && currentUser?.emp?.id) { updateCountdown(); setInterval(updateCountdown, 1000); }
   async function updateCountdown() { const cdHtml = await showActivationCountdown(currentUser.emp.id); const cdDiv = document.getElementById('activationCountdown'); if (cdDiv) cdDiv.innerHTML = cdHtml || ''; }
