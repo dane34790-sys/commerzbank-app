@@ -221,8 +221,10 @@
         <span>C</span><span>O</span><span>M</span><span>M</span><span>E</span><span>R</span><span>Z</span><span>B</span><span>A</span><span>N</span><span>K</span>
       </div>
       
-      <!-- لوگوی چرخشی -->
-      <img src="images/commerz-logo.jpg" alt="Commerzbank Logo" class="commerz-logo-animated">
+      <!-- لوگوی چرخشی با هندل کردن خطای عکس -->
+      <div class="commerz-logo-animated" style="display:flex; justify-content:center; align-items:center; overflow:hidden;">
+        <img src="images/commerz-logo.jpg" alt="Logo" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:60px; height:60px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
+      </div>
       
     </div>
     <!-- 👆 پایان بخش لوگو 👆 -->
@@ -286,6 +288,62 @@
       <button onclick="closeCustomAlert()" class="glass-btn">OK</button>
     </div>
   </div>
+
+  <!-- 👇 کارت مجازی سه بعدی (Virtual Card) 👇 -->
+  <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 380px; margin: 20px auto; perspective: 1000px; z-index: 100;">
+    <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
+      
+      <!-- افکت نور انعکاسی -->
+      <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
+
+      <!-- ردیف بالا: لوگو و چیپ -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2;">
+        <!-- لوگوی کومرزبانک (مثلث) با هندل کردن خطای عکس -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #000; display:flex; justify-content:center; align-items:center; overflow:hidden;">
+            <img src="images/commerz-logo.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:20px; height:20px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
+          </div>
+          <span style="color: #000; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 1px;">COMMERZBANK</span>
+        </div>
+        <!-- لوگوی مسترکارت -->
+        <div style="display: flex; align-items: center;">
+          <div style="width: 25px; height: 25px; background: #eb001b; border-radius: 50%; opacity: 0.9; margin-right: -10px;"></div>
+          <div style="width: 25px; height: 25px; background: #f79e1b; border-radius: 50%; opacity: 0.9;"></div>
+        </div>
+      </div>
+
+      <!-- چیپ کارت -->
+      <div style="position: absolute; top: 70px; left: 20px; width: 45px; height: 35px; background: linear-gradient(135deg, #eee 0%, #999 100%); border-radius: 6px; border: 1px solid #777; z-index: 2; display: flex; flex-direction: column; justify-content: space-around; padding: 3px; box-sizing: border-box;">
+        <div style="width: 100%; height: 1px; background: #777;"></div>
+        <div style="width: 100%; height: 1px; background: #777;"></div>
+        <div style="width: 100%; height: 1px; background: #777;"></div>
+      </div>
+
+      <!-- شماره کارت -->
+      <div style="position: absolute; bottom: 65px; left: 20px; color: #000; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; z-index: 2; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">
+        <span id="vCardNumber">•••• •••• •••• ••••</span>
+      </div>
+
+      <!-- ردیف پایین: نام و تاریخ و CVV -->
+      <div style="position: absolute; bottom: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;">
+        <div>
+          <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Card Holder</div>
+          <div id="vCardName" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">YOUR NAME</div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div>
+            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Expires</div>
+            <div id="vCardExpiry" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">MM/YY</div>
+          </div>
+          <div>
+            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">CVV2</div>
+            <div id="vCardCvv" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">***</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 👆 پایان کارت مجازی 👆 -->
 
   <!-- MAIN APP -->
   <div id="mainApp" style="display:none; width:100%;">
@@ -449,4 +507,4 @@
   <!-- 👆 پایان اسکریپت PWA 👆 -->
 
 </body>
-</html>
+  </html>
