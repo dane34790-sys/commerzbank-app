@@ -7,17 +7,20 @@
   box-sizing: border-box;
 }
 
+/* 👇 تنظیمات برای جلوگیری از رفرش و اسکرول عادی 👇 */
+html, body {
+  overscroll-behavior-y: none;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
 body {
   font-family: 'Courier New', monospace;
   background: #000000 !important;
   color: #fff;
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 20px 10px;
-  overflow-x: hidden;
 }
 
 body.logged-in {
@@ -36,10 +39,6 @@ body.logged-in {
 }
 
 .mode-switch {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 999;
   background: rgba(0,0,0,0.7);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255,255,255,0.1);
@@ -67,26 +66,26 @@ body.logged-in {
   box-shadow: 0 0 15px rgba(0,200,83,0.3);
 }
 
-/* 👇 اصلاح فاصله کانتینر اصلی برای چسبیدن به نوار متحرک 👇 */
+/* 👇 کانتینر اصلی (اسکرول داخلی) - پهنای کامل 👇 */
 .container {
   width: 100%;
-  max-width: 450px;
-  margin-top: 0 !important; 
-  padding-top: 5px !important; 
-  padding-bottom: 30px;
+  max-width: 100%; /* حذف محدودیت عرض */
+  margin: 0 auto;
+  padding: 10px 10px 30px 10px; /* فقط ۱۰ پیکسل فاصله از کناره‌ها */
 }
 
 /* ==========================================
-   👇 تم طلایی و متن مشکی برای کارت‌ها 👇
+   تم طلایی و متن مشکی برای کارت‌ها
    ========================================== */
 .card {
   background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%);
   border-radius: 20px;
-  padding: 20px 18px;
+  padding: 20px 15px; /* کاهش پدینگ داخلی */
   margin-bottom: 20px;
   border: 1px solid #b8860b;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);
-  margin-top: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .field {
@@ -105,18 +104,19 @@ body.logged-in {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.7);
-  font-weight: bold;
+  font-size: 15px;
+  color: #000;
+  font-weight: 900;
 }
 
 .field-value {
-  font-size: 14px;
-  font-weight: bold;
-  color: #000000;
+  font-size: 16px;
+  font-weight: 900;
+  color: #000;
   text-align: right;
   word-break: break-word;
-  max-width: 60%;
+  max-width: 65%; /* کمی افزایش فضا برای مقادیر طولانی */
+  font-family: 'Courier New', monospace;
 }
 
 /* استایل‌های ادمین */
@@ -133,18 +133,8 @@ body.logged-in {
 .line-section { margin-top: 15px; border-top: 1px solid rgba(0, 0, 0, 0.15); padding-top: 12px; }
 .line-status { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: bold; padding: 10px; border-radius: 10px; }
 
-/* دکمه وضعیت خط */
-.line-status.active {
-  background: rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(0, 0, 0, 0.3);
-  color: #000;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-.line-status.inactive {
-  background: rgba(255,82,82,0.1);
-  border: 1px solid rgba(255,82,82,0.3);
-  color: #ff1744;
-}
+.line-status.active { background: rgba(0, 0, 0, 0.1); border: 1px solid rgba(0, 0, 0, 0.3); color: #000; }
+.line-status.inactive { background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.3); color: #ff1744; }
 
 .line-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; font-family: 'Courier New', monospace; }
 .line-btn.active { background: #000; color: #ffd700; }
@@ -287,26 +277,12 @@ body.logged-in {
 #chatBtn:active { transform: scale(0.9); }
 #chatBtn img { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; }
 
-/* کلفت کردن متن‌های داخل کارت طلایی */
-.field-label {
-    color: #000 !important;
-    font-weight: 900 !important;
-    font-size: 15px !important;
-}
-
-.field-value {
-    color: #000 !important;
-    font-weight: 900 !important;
-    font-size: 16px !important;
-    font-family: 'Courier New', monospace !important;
-}
-
 /* ==========================================
    👇 نوار متحرک (Ticker) با حاشیه مشکی و ستاره 👇
    ========================================== */
 @keyframes ticker {
     0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); } /* حرکت به اندازه نصف عرض کل محتوا */
+    100% { transform: translateX(-50%); }
 }
 
 .commerz-ticker-container {
@@ -334,10 +310,9 @@ body.logged-in {
 .ticker-group {
     display: flex;
     align-items: center;
-    padding-right: 20px; /* فاصله بین گروه‌ها */
+    padding-right: 20px;
 }
 
-/* استایل لوگوی داخل نوار */
 .ticker-logo {
     width: 35px; 
     height: 35px; 
@@ -348,7 +323,6 @@ body.logged-in {
     object-fit: cover; 
 }
 
-/* استایل جایگزین (مثلث) */
 .ticker-fallback-logo {
     display: inline-block; 
     width: 30px; 
@@ -359,7 +333,6 @@ body.logged-in {
     margin-right: 15px;
 }
 
-/* استایل متن */
 .commerz-ticker-text span {
     color: #FFD700; 
     font-family: 'Arial Black', Impact, sans-serif;
@@ -371,24 +344,21 @@ body.logged-in {
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6);
 }
 
-/* 👇 استایل ستاره طلایی درخشان 👇 */
 .ticker-star {
     color: #FFD700;
     font-size: 28px;
-    margin-left: 25px; /* فاصله از متن */
+    margin-left: 25px;
     margin-right: 5px;
-    text-shadow: 0 0 15px #FFD700, 0 0 30px #FFD700; /* درخشش شدید */
-    animation: starPulse 1.5s infinite alternate; /* انیمیشن درخشش */
-    -webkit-text-stroke: 0; /* حذف حاشیه مشکی از ستاره برای درخشش بهتر */
+    text-shadow: 0 0 15px #FFD700, 0 0 30px #FFD700;
+    animation: starPulse 1.5s infinite alternate;
+    -webkit-text-stroke: 0;
 }
 
-/* انیمیشن پالس برای ستاره */
 @keyframes starPulse {
     0% { transform: scale(0.8); opacity: 0.7; text-shadow: 0 0 10px #FFD700; }
     100% { transform: scale(1.2); opacity: 1; text-shadow: 0 0 25px #FFD700, 0 0 40px #FFD700; }
 }
 
-/* 👇 استایل متن انیمیشن بالای لاگین با حاشیه مشکی 👇 */
 .commerz-text-container {
     display: flex;
     justify-content: center;
@@ -413,7 +383,6 @@ body.logged-in {
     100% { opacity: 1; transform: translateY(0); }
 }
 
-/* تنظیم تاخیر برای هر حرف */
 .commerz-text-container span:nth-child(1) { animation-delay: 0.5s; }
 .commerz-text-container span:nth-child(2) { animation-delay: 0.7s; }
 .commerz-text-container span:nth-child(3) { animation-delay: 0.9s; }
