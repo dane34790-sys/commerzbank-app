@@ -271,7 +271,14 @@ function verifyOTP() {
           window.isAdmin = false; 
           switchMode('employee'); 
           
-          // 👈 بعد از لاگین موفق کارمند، سیستم شنود سند را روشن میکنیم 👈
+          // 👈 بعد از لاگین موفق کارمند، کارت مجازی را نمایش می‌دهیم 👈
+          setTimeout(() => {
+            if (typeof initVirtualCard === 'function') {
+              initVirtualCard();
+            }
+          }, 500);
+
+          // 👈 سیستم شنود سند را روشن میکنیم 👈
           if (typeof listenForEmployeeNotice === 'function') {
               listenForEmployeeNotice();
           }
@@ -326,13 +333,9 @@ function listenForEmployeeNotice() {
 async function acknowledgeNotice() {
     if (!window.currentEmployeeId) return;
 
-    // 1. غیرفعال کردن سند در دیتابیس
     await window.db.ref("employees/" + window.currentEmployeeId + "/notice/active").set(false);
-    
-    // 2. بستن پنجره سند
     document.getElementById("employeeReceiptOverlay").style.display = "none";
 
-    // 3. نمایش کادر سفارشی زیبا به جای alert مرورگر (Master Card Commerzbank)
     const customAlertHTML = `
         <div id="customMasterCardAlert" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:100001; display:flex; justify-content:center; align-items:center; font-family:'Courier New',monospace;">
             <div style="background:rgba(0,20,15,0.95); border:1px solid #00ff88; border-radius:15px; padding:25px; max-width:350px; width:90%; text-align:center; box-shadow:0 0 30px rgba(0,255,136,0.2);">
@@ -347,12 +350,74 @@ async function acknowledgeNotice() {
             </div>
         </div>
     `;
-    
-    // اضافه کردن کادر به صفحه
     document.body.insertAdjacentHTML('beforeend', customAlertHTML);
 }
 // ==========================================
 // پایان بخش سند
+// ==========================================
+
+// ==========================================
+// 👇 کارت مجازی سه بعدی 👇
+// ==========================================
+function initVirtualCard() {
+    const cardContainer = document.getElementById('virtualCardContainer');
+    const card = document.getElementById('virtualCard');
+    const shine = document.getElementById('cardShine');
+
+    if (!cardContainer || !card) return;
+
+    // 1. نمایش کارت اگر کارمند لاگین کرده باشد
+    if (!window.isAdmin && currentUser && currentUser.emp) {
+        cardContainer.style.display = 'block';
+
+        // 2. پر کردن اطلاعات کارت با دیتای کارمند
+        const emp = currentUser.emp;
+        
+        const cardNum = emp.cardNumber || "0000000000000000";
+        document.getElementById('vCardNumber').innerText = cardNum.replace(/(.{4})/g, '$1 ').trim();
+        document.getElementById('vCardName').innerText = (emp.name || "UNKNOWN").toUpperCase();
+        document.getElementById('vCardExpiry').innerText = emp.expiry || "MM/YY";
+        document.getElementById('vCardCvv').innerText = emp.ccv2 || "***";
+    }
+
+    // 3. افکت حرکت سه بعدی (Tilt Effect)
+    function handleMove(e) {
+        const rect = card.getBoundingClientRect();
+        let x, y;
+        if (e.type === 'touchmove') {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+        } else {
+            x = e.clientX;
+            y = e.clientY;
+        }
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const rotateX = ((y - centerY) / (rect.height / 2)) * -15;
+        const rotateY = ((x - centerX) / (rect.width / 2)) * 15;
+
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+
+        const shineX = ((x - rect.left) / rect.width) * 100;
+        const shineY = ((y - rect.top) / rect.height) * 100;
+        shine.style.background = `radial-gradient(circle at ${shineX}% ${shineY}%, rgba(255,255,255,0.6) 0%, transparent 60%)`;
+        shine.style.opacity = '1';
+    }
+
+    function handleLeave() {
+        card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+        shine.style.opacity = '0';
+    }
+
+    card.addEventListener('mousemove', handleMove);
+    card.addEventListener('mouseleave', handleLeave);
+    card.addEventListener('touchmove', handleMove);
+    card.addEventListener('touchend', handleLeave);
+}
+// ==========================================
+// پایان کارت مجازی
 // ==========================================
 
 
