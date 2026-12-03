@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>COMMERZ BANK OTP SYSTEM</title>
   
-  <!-- 👇 تگ‌های PWA (برای تبدیل به اپلیکیشن) 👇 -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="images/icon-192.png">
-  <!-- 👆 پایان تگ‌های PWA 👆 -->
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
   <style>
+    /* استایل‌های اینلاین که در فایل CSS نیستند */
     body {
       background: #000000 !important;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+      overflow: hidden; /* قفل کردن اسکرول کل صفحه */
     }
     body.logged-in {
       background: url('images/employee-bg.png') no-repeat center center fixed !important;
@@ -34,175 +34,98 @@
       background: #000000;
     }
 
-    /* ===== استایل دکمه چت ===== */
+    /* استایل دکمه چت */
     #chatBtn {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 65px;
-      height: 65px;
-      background: #000;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4);
-      border: 2px solid #ffd700;
-      cursor: pointer;
-      z-index: 99998;
-      transition: transform 0.2s;
-      overflow: hidden;
+      position: fixed; bottom: 20px; right: 20px; width: 65px; height: 65px;
+      background: #000; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+      box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4); border: 2px solid #ffd700;
+      cursor: pointer; z-index: 99998; transition: transform 0.2s; overflow: hidden;
     }
     #chatBtn:active { transform: scale(0.9); }
     #chatBtn img { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; }
 
-    /* ===== استایل کادر چت ===== */
+    /* استایل کادر چت */
     #chatBox {
-      display: none; 
-      position: fixed; 
-      bottom: 90px; 
-      right: 20px; 
-      width: calc(100% - 40px); 
-      max-width: 350px; 
-      height: 400px;
-      background: rgba(15, 15, 30, 0.95); 
-      backdrop-filter: blur(15px); 
-      border: 1px solid #00bcd4;
-      border-radius: 20px; 
-      z-index: 99998; 
-      flex-direction: column; 
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
-      font-family: 'Segoe UI', sans-serif;
+      display: none; position: fixed; bottom: 90px; right: 20px; width: calc(100% - 40px); max-width: 350px; height: 400px;
+      background: rgba(15, 15, 30, 0.95); backdrop-filter: blur(15px); border: 1px solid #00bcd4;
+      border-radius: 20px; z-index: 99998; flex-direction: column; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-family: 'Segoe UI', sans-serif;
     }
 
-    /* 👇 تنظیم موقعیت کد OTP دقیقاً وسط صفحه 👇 */
+    /* تنظیم موقعیت کد OTP */
     #otpNotification {
-      top: 50% !important;
-      bottom: auto !important;
-      transform: translate(-50%, -50%) scale(0.8) !important;
-      opacity: 0;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-      border-radius: 20px !important;
+      top: 50% !important; bottom: auto !important; transform: translate(-50%, -50%) scale(0.8) !important;
+      opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; border-radius: 20px !important;
     }
     #otpNotification.show {
-      top: 50% !important;
-      transform: translate(-50%, -50%) scale(1) !important;
-      opacity: 1;
+      top: 50% !important; transform: translate(-50%, -50%) scale(1) !important; opacity: 1;
     }
 
-    /* 👇 استایل اختصاصی پنجره سند (Notice) 👇 */
+    /* پنجره سند */
     #employeeReceiptOverlay {
-      display: none; 
-      position: fixed; 
-      top: 0; 
-      left: 0; 
-      width: 100%; 
-      height: 100%; 
-      background: rgba(0,0,0,0.85); 
-      backdrop-filter: blur(10px); 
-      z-index: 100000; 
-      justify-content: center; 
-      align-items: center; 
-      padding: 20px;
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 100000;
+      justify-content: center; align-items: center; padding: 20px;
     }
     .notice-box {
-      background: rgba(0,20,15,0.95); 
-      border: 1px solid #00ff88; 
-      border-radius: 15px; 
-      padding: 25px; 
-      max-width: 400px; 
-      width: 100%; 
-      text-align: center;
-      box-shadow: 0 0 30px rgba(0,255,136,0.2);
-      font-family: 'Courier New', monospace;
+      background: rgba(0,20,15,0.95); border: 1px solid #00ff88; border-radius: 15px;
+      padding: 25px; max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 0 30px rgba(0,255,136,0.2); font-family: 'Courier New', monospace;
     }
 
-    /* 👇 انیمیشن‌های جدید برای لوگو و متن 👇 */
-    @keyframes rotateLogo {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    
+    /* انیمیشن لوگو و متن */
+    @keyframes rotateLogo { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes pulseGlow {
       0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
       50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4); }
       100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
     }
-
-    /* 👇 انیمیشن ظاهر شدن حروف (Typewriter) 👇 */
     @keyframes typeLetter {
       0% { opacity: 0; transform: translateY(-10px); }
       100% { opacity: 1; transform: translateY(0); }
     }
-    
     .commerz-logo-animated {
-      width: 110px; 
-      height: 110px; 
-      object-fit: cover; 
-      border-radius: 50%; 
-      border: 3px solid #ffd700; 
-      background: #000;
+      width: 110px; height: 110px; object-fit: cover; border-radius: 50%;
+      border: 3px solid #ffd700; background: #000;
       animation: rotateLogo 6s infinite linear, pulseGlow 2s infinite ease-in-out; 
     }
-
   </style>
 </head>
 <body>
 
-  <!-- SPLASH SCREEN CONTAINER -->
   <div id="app"></div>
 
-  <!-- OTP NOTIFICATION FROM TOP -->
   <div id="otpNotification" style="display:none; position:fixed; left:50%; transform:translateX(-50%); z-index:10001; background:rgba(0,20,15,0.98); backdrop-filter:blur(20px); border:1px solid rgba(0,255,136,0.3); border-radius:0 0 20px 20px; padding:18px 28px; text-align:center; min-width:300px; box-shadow:0 10px 40px rgba(0,0,0,0.9), 0 0 30px rgba(0,255,136,0.15);">
     <div style="color:#00ff88; font-family:'Courier New',monospace; font-size:11px; letter-spacing:3px; margin-bottom:8px;">🔐 COMMERZ BANK OTP</div>
     <div id="otpNotificationCode" style="color:#00bcd4; font-family:'Courier New',monospace; font-size:32px; font-weight:bold; letter-spacing:8px;"></div>
     <div style="color:rgba(255,255,255,0.3); font-size:10px; margin-top:6px;">This code will expire in 30 seconds</div>
   </div>
 
-  <!-- 👇 پنجره نمایش سند (Notice) 👇 -->
   <div id="employeeReceiptOverlay">
     <div class="notice-box">
       <div style="color:#00bcd4; font-size:18px; font-weight:bold; margin-bottom:5px;">📄 OFFICIAL NOTICE</div>
       <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:20px;">Commerzbank Notification</div>
-      
       <div style="background:rgba(0,255,136,0.05); border:1px dashed rgba(0,255,136,0.3); border-radius:10px; padding:15px; margin-bottom:20px; text-align:left;">
         <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">DATE:</div>
         <div id="empNoticeDate" style="color:#fff; font-size:14px; margin-bottom:15px;">---</div>
-
         <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">PROFIT AMOUNT:</div>
         <div id="empNoticeProfit" style="color:#00ff88; font-size:22px; font-weight:bold; margin-bottom:15px;">€0</div>
-
         <div style="color:rgba(255,255,255,0.5); font-size:11px; margin-bottom:5px;">TAX AMOUNT:</div>
         <div id="empNoticeTax" style="color:#ff9800; font-size:18px; font-weight:bold;">€0</div>
       </div>
-
-      <button onclick="acknowledgeNotice()" style="width:100%; padding:15px; background:#00ff88; color:#000; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">
-        ✅ I HAVE READ THIS NOTICE
-      </button>
+      <button onclick="acknowledgeNotice()" style="width:100%; padding:15px; background:#00ff88; color:#000; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">✅ I HAVE READ THIS NOTICE</button>
     </div>
   </div>
 
-  <!-- LOGIN OVERLAY -->
   <div id="loginOverlay" style="display:none;">
-    
-    <!-- 👇 بخش انیمیشن و لوگو (بالاتر آمد) 👇 -->
     <div style="position: absolute; top: 5%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 10;">
-      
-      <!-- نوشته کومرزبانک که حروف آن یکی یکی ظاهر می‌شوند -->
       <div class="commerz-text-container">
         <span>C</span><span>O</span><span>M</span><span>M</span><span>E</span><span>R</span><span>Z</span><span>B</span><span>A</span><span>N</span><span>K</span>
       </div>
-      
-      <!-- لوگوی چرخشی با هندل کردن خطای عکس -->
       <div class="commerz-logo-animated" style="display:flex; justify-content:center; align-items:center; overflow:hidden;">
         <img src="images/commerz-logo.jpg" alt="Logo" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:60px; height:60px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
       </div>
-      
     </div>
-    <!-- 👆 پایان بخش لوگو 👆 -->
-
-    <!-- کادر شیشه‌ای لاگین (کمی پایین‌تر آمده) -->
     <div class="glass-panel" style="margin-top: 200px;"> 
       <div class="glass-title">COMMERZ BANK SYSTEM</div>
       <div class="glass-subtitle">Secure Access Portal</div>
@@ -213,7 +136,6 @@
     </div>
   </div>
 
-  <!-- OTP VERIFY PANEL -->
   <div id="otpOverlay" style="display:none;">
     <div class="glass-panel" style="max-width:400px;">
       <div class="glass-title">COMMERZ BANK OTP</div>
@@ -233,7 +155,6 @@
     </div>
   </div>
 
-  <!-- LOADING OVERLAY -->
   <div id="loadingOverlay" style="display:none;">
     <div class="glass-panel" style="text-align:center;">
       <div class="glass-title" style="margin-bottom:20px;">SECURE CONNECTION</div>
@@ -243,7 +164,6 @@
     </div>
   </div>
 
-  <!-- WELCOME OVERLAY -->
   <div id="welcomeOverlay" style="display:none;">
     <div style="background:rgba(0,20,15,0.6); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(0,255,136,0.2); border-radius:20px; padding:30px 25px; text-align:center;">
       <div style="font-family:'Courier New',monospace; font-size:24px; font-weight:bold; color:#00ff88; letter-spacing:3px; margin-bottom:10px; text-shadow:0 0 20px rgba(0,255,136,0.5);">COMMERZ</div>
@@ -253,7 +173,6 @@
     </div>
   </div>
 
-  <!-- CUSTOM ALERT OVERLAY -->
   <div id="customAlertOverlay" style="display:none;">
     <div class="glass-panel" style="max-width:380px;">
       <div class="glass-title" id="alertTitle">COMMERZ BANK SYSTEM</div>
@@ -262,111 +181,96 @@
     </div>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="mainApp" style="display:none; width:100%;">
-    <div id="modeSwitchContainer" style="display: none;">
-      <div class="mode-switch">
+  <!-- 👇 MAIN APP (با ساختار جدید اسکرول) 👇 -->
+  <div id="mainApp" style="display:none; width:100%; height: 100vh; overflow: hidden; flex-direction: column;">
+    
+    <div id="modeSwitchContainer" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 999;">
+      <div class="mode-switch" style="position: static;">
         <button id="empModeBtn" class="mode-btn active" onclick="switchMode('employee')">👤 Employee</button>
         <button id="admModeBtn" class="mode-btn" onclick="switchMode('admin')">🛡️ Admin</button>
       </div>
     </div>
 
-    <!-- 👇 کارت مجازی سه بعدی (Virtual Card) 👇 -->
-    <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 380px; margin: 10px auto 0 auto; perspective: 1000px; z-index: 100;">
-      <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
-        
-        <!-- افکت نور انعکاسی -->
-        <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
-
-        <!-- ردیف بالا: لوگو و چیپ -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2;">
-          <!-- لوگوی کومرزبانک (مثلث) با هندل کردن خطای عکس -->
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <div style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #000; display:flex; justify-content:center; align-items:center; overflow:hidden;">
-              <img src="images/commerz-logo.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:20px; height:20px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
+    <!-- بخش ثابت بالا (کارت و نوار متحرک) -->
+    <div style="flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; background: #000; z-index: 10;">
+      
+      <!-- کارت مجازی -->
+      <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 100%; margin: 10px auto 0 auto; perspective: 1000px; z-index: 100; padding: 0 10px; box-sizing: border-box;">
+        <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
+          <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; background: #000; display:flex; justify-content:center; align-items:center; overflow:hidden;">
+                <img src="images/commerz-logo.jpg" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width:20px; height:20px; background:#ffd700; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);\'></div>'">
+              </div>
+              <span style="color: #000; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 1px;">COMMERZBANK</span>
             </div>
-            <span style="color: #000; font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 1px;">COMMERZBANK</span>
-          </div>
-          <!-- لوگوی مسترکارت -->
-          <div style="display: flex; align-items: center;">
-            <div style="width: 25px; height: 25px; background: #eb001b; border-radius: 50%; opacity: 0.9; margin-right: -10px;"></div>
-            <div style="width: 25px; height: 25px; background: #f79e1b; border-radius: 50%; opacity: 0.9;"></div>
-          </div>
-        </div>
-
-        <!-- چیپ کارت -->
-        <div style="position: absolute; top: 70px; left: 20px; width: 45px; height: 35px; background: linear-gradient(135deg, #eee 0%, #999 100%); border-radius: 6px; border: 1px solid #777; z-index: 2; display: flex; flex-direction: column; justify-content: space-around; padding: 3px; box-sizing: border-box;">
-          <div style="width: 100%; height: 1px; background: #777;"></div>
-          <div style="width: 100%; height: 1px; background: #777;"></div>
-          <div style="width: 100%; height: 1px; background: #777;"></div>
-        </div>
-
-        <!-- شماره کارت -->
-        <div style="position: absolute; bottom: 65px; left: 20px; color: #000; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; z-index: 2; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">
-          <span id="vCardNumber">•••• •••• •••• ••••</span>
-        </div>
-
-        <!-- ردیف پایین: نام و تاریخ و CVV -->
-        <div style="position: absolute; bottom: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;">
-          <div>
-            <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Card Holder</div>
-            <div id="vCardName" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">YOUR NAME</div>
-          </div>
-          <div style="display: flex; gap: 15px;">
-            <div>
-              <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Expires</div>
-              <div id="vCardExpiry" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">MM/YY</div>
+            <div style="display: flex; align-items: center;">
+              <div style="width: 25px; height: 25px; background: #eb001b; border-radius: 50%; opacity: 0.9; margin-right: -10px;"></div>
+              <div style="width: 25px; height: 25px; background: #f79e1b; border-radius: 50%; opacity: 0.9;"></div>
             </div>
+          </div>
+          <div style="position: absolute; top: 70px; left: 20px; width: 45px; height: 35px; background: linear-gradient(135deg, #eee 0%, #999 100%); border-radius: 6px; border: 1px solid #777; z-index: 2; display: flex; flex-direction: column; justify-content: space-around; padding: 3px; box-sizing: border-box;">
+            <div style="width: 100%; height: 1px; background: #777;"></div>
+            <div style="width: 100%; height: 1px; background: #777;"></div>
+            <div style="width: 100%; height: 1px; background: #777;"></div>
+          </div>
+          <div style="position: absolute; bottom: 65px; left: 20px; color: #000; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px; z-index: 2; text-shadow: 1px 1px 2px rgba(255,255,255,0.5);">
+            <span id="vCardNumber">•••• •••• •••• ••••</span>
+          </div>
+          <div style="position: absolute; bottom: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;">
             <div>
-              <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">CVV2</div>
-              <div id="vCardCvv" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">***</div>
+              <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Card Holder</div>
+              <div id="vCardName" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">YOUR NAME</div>
+            </div>
+            <div style="display: flex; gap: 15px;">
+              <div>
+                <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">Expires</div>
+                <div id="vCardExpiry" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">MM/YY</div>
+              </div>
+              <div>
+                <div style="color: rgba(0,0,0,0.6); font-size: 9px; font-family: 'Courier New', monospace; text-transform: uppercase;">CVV2</div>
+                <div id="vCardCvv" style="color: #000; font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold;">***</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <!-- 👆 پایان کارت مجازی 👆 -->
 
-    <!-- 👇 نوار انیمیشن نوشته کومرزبانک با لوگو و ستاره 👇 -->
-    <div class="commerz-ticker-container">
-      <div class="commerz-ticker-text">
-        
-        <!-- گروه اول (شامل متن، لوگو و ستاره) -->
-        <div class="ticker-group">
-          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-          <span>COMMERZBANK</span>
-          <span class="ticker-star">✦</span>
+      <!-- نوار متحرک -->
+      <div class="commerz-ticker-container">
+        <div class="commerz-ticker-text">
+          <div class="ticker-group">
+            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+            <span>COMMERZBANK</span>
+            <span class="ticker-star">✦</span>
+          </div>
+          <div class="ticker-group">
+            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+            <span>SECURE BANKING</span>
+            <span class="ticker-star">✦</span>
+          </div>
+          <div class="ticker-group">
+            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+            <span>COMMERZBANK</span>
+            <span class="ticker-star">✦</span>
+          </div>
+          <div class="ticker-group">
+            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
+            <span>SECURE BANKING</span>
+            <span class="ticker-star">✦</span>
+          </div>
         </div>
-
-        <!-- گروه دوم -->
-        <div class="ticker-group">
-          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-          <span>SECURE BANKING</span>
-          <span class="ticker-star">✦</span>
-        </div>
-
-        <!-- گروه سوم (تکرار گروه اول برای ایجاد لوپ بی‌نهایت) -->
-        <div class="ticker-group">
-          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-          <span>COMMERZBANK</span>
-          <span class="ticker-star">✦</span>
-        </div>
-
-        <!-- گروه چهارم (تکرار گروه دوم) -->
-        <div class="ticker-group">
-          <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-          <span>SECURE BANKING</span>
-          <span class="ticker-star">✦</span>
-        </div>
-
       </div>
     </div>
-    <!-- 👆 پایان انیمیشن 👆 -->
 
-    <div class="container" id="appContainer"></div>
+    <!-- 👇 بخش اسکرول شونده (لیست اطلاعات) 👇 -->
+    <div id="appContainer" style="flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 10px 10px 30px 10px;">
+      <!-- محتوای لیست توسط app.js در اینجا ساخته می‌شود -->
+    </div>
+
   </div>
 
-  <!-- ===== ربات چت پشتیبانی ===== -->
   <div id="chatBtn" onclick="toggleChat()">
       <img src="images/bot-icon.png" alt="Bot">
   </div>
@@ -376,13 +280,11 @@
       <div style="color: #00bcd4; font-weight: bold; font-size: 15px;">🤖 Commerzbank Support</div>
       <div onclick="toggleChat()" style="color: #ff5252; cursor: pointer; font-size: 20px; font-weight: bold;">×</div>
     </div>
-
     <div id="chatMessages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
       <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
         Hello! I am the Commerzbank Support Bot. How can I help you today? (e.g., balance, card, pin)
       </div>
     </div>
-
     <div style="padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex;">
       <input id="chatInput" type="text" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()" style="flex: 1; padding: 10px; border-radius: 20px; border: 1px solid #333; background: #000; color: #fff; outline: none;">
       <button onclick="sendMessage()" style="background: #00bcd4; color: #fff; border: none; padding: 0 15px; border-radius: 20px; margin-left: 10px; cursor: pointer; font-weight: bold;">➤</button>
@@ -492,7 +394,6 @@
     }
   </script>
 
-  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -500,21 +401,46 @@
   <script src="earth.js"></script>
   <script src="app.js"></script>
 
-  <!-- 👇 اسکریپت فعال‌سازی PWA و Service Worker 👇 -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
-          .then(registration => {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
-          })
-          .catch(err => {
-            console.log('ServiceWorker registration failed: ', err);
-          });
+          .then(registration => { console.log('ServiceWorker registration successful'); })
+          .catch(err => { console.log('ServiceWorker registration failed: ', err); });
       });
     }
+
+    // 👇 کد جادویی نهایی: اجبار عرض ۱۰۰٪ برای کارت‌ها با اولویت بالا 👇
+    setInterval(function() {
+      // 1. پهن کردن کادر اصلی لیست
+      var appContainer = document.getElementById('appContainer');
+      if (appContainer) {
+        appContainer.style.setProperty('padding', '10px', 'important');
+        appContainer.style.setProperty('width', '100%', 'important');
+        appContainer.style.setProperty('box-sizing', 'border-box', 'important');
+        
+        // 2. پیدا کردن تمام کارت‌های داخل لیست و پهن کردن آن‌ها
+        var cards = appContainer.querySelectorAll('.card, div[class*="card"]');
+        cards.forEach(function(card) {
+          card.style.setProperty('width', '100%', 'important');
+          card.style.setProperty('max-width', '100%', 'important');
+          card.style.setProperty('margin-left', '0', 'important');
+          card.style.setProperty('margin-right', '0', 'important');
+          card.style.setProperty('box-sizing', 'border-box', 'important');
+        });
+      }
+
+      // 3. پهن کردن کادر کارت مجازی بالا
+      var virtualCard = document.getElementById('virtualCardContainer');
+      if (virtualCard) {
+        virtualCard.style.setProperty('width', '100%', 'important');
+        virtualCard.style.setProperty('max-width', '100%', 'important');
+        virtualCard.style.setProperty('padding', '0 10px', 'important');
+        virtualCard.style.setProperty('box-sizing', 'border-box', 'important');
+      }
+    }, 500); // اجرای این دستور هر نیم ثانیه
+    // 👆 پایان کد جادویی 👆
   </script>
-  <!-- 👆 پایان اسکریپت PWA 👆 -->
 
 </body>
 </html>
