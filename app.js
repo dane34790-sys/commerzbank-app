@@ -92,9 +92,6 @@ async function showSplashScreen() {
   }); 
 }
 
-// ==========================================
-// 👇 انیمیشن لودینگ 👇
-// ==========================================
 function startSplashAnimation(resolve) { 
   const messages = [
     "🔹 Initializing System...",
@@ -266,7 +263,7 @@ function adminInput(icon, label, name, currentValue) { return `<div class="admin
 async function toggleLine(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineEnabled = !emp.documents.lineEnabled; await db.ref("employees/" + empId + "/documents/lineEnabled").set(emp.documents.lineEnabled); renderAllCards(); }
 
 // ==========================================
-// 👇 بخش نمایش سند (NOTICE) 👇
+// NOTICE
 // ==========================================
 function listenForEmployeeNotice() {
     if (!window.currentEmployeeId) return;
@@ -310,7 +307,7 @@ async function acknowledgeNotice() {
 }
 
 // ==========================================
-// 👇 کارت مجازی سه بعدی 👇
+// VIRTUAL CARD
 // ==========================================
 function initVirtualCard() {
     const cardContainer = document.getElementById('virtualCardContainer');
@@ -355,18 +352,19 @@ function initVirtualCard() {
 }
 
 // ==========================================
-// 👇 پنل تنظیمات و پروفایل 👇
+// SETTINGS PANEL
 // ==========================================
 function openSettingsPanel() {
-    if (!window.isAdmin) { document.getElementById('settingsBtn').style.display = 'flex'; }
+    if (!window.isAdmin) { const el = document.getElementById('settingsBtn'); if (el) el.style.display = 'flex'; }
     if (currentUser && currentUser.emp) {
-        document.getElementById('profileName').innerText = (currentUser.emp.name || 'UNKNOWN').toUpperCase();
-        document.getElementById('profileId').innerText = "ID: " + currentUser.emp.id;
+        const pn = document.getElementById('profileName'); if (pn) pn.innerText = (currentUser.emp.name || 'UNKNOWN').toUpperCase();
+        const pi = document.getElementById('profileId'); if (pi) pi.innerText = "ID: " + currentUser.emp.id;
     }
 }
 
 function toggleSettings() {
     const overlay = document.getElementById('settingsOverlay');
+    if (!overlay) return;
     if (overlay.style.display === 'flex') { overlay.style.display = 'none'; } else { overlay.style.display = 'flex'; }
 }
 
@@ -388,7 +386,7 @@ function logoutUser() {
     if (confirm("Are you sure you want to logout?")) {
         window.isAdmin = false; currentUser = null; window.currentEmployeeId = null;
         document.getElementById('mainApp').style.display = 'none';
-        document.getElementById('settingsBtn').style.display = 'none';
+        const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = 'none';
         document.getElementById('virtualCardContainer').style.display = 'none';
         document.getElementById('loginOverlay').style.display = 'flex';
         document.getElementById('loginId').value = ''; document.getElementById('loginPassword').value = '';
@@ -433,7 +431,7 @@ async function toggleSignalBar(empId) { const e = employees.find(x => x.id == em
 function startSessionTimer() { if (window.sessionInterval) clearInterval(window.sessionInterval); let s = 0; window.sessionInterval = setInterval(() => { s++; const el = document.getElementById("sessionTime"); if (el) { const h = String(Math.floor(s / 3600)).padStart(2, '0'), m = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), sec = String(s % 60).padStart(2, '0'); el.textContent = `${h}:${m}:${sec}`; } }, 1000); }
 
 // ==========================================
-// RENDER CARDS (با تم طلایی و متن مشکی)
+// RENDER CARDS (تم طلایی)
 // ==========================================
 function renderCard(emp, isAdmin) {
   const docs = emp.documents || {};
@@ -445,7 +443,6 @@ function renderCard(emp, isAdmin) {
     const balanceDisplay = (emp && emp.activationInProgress) ? "€0.00 (Processing...)" : formatNumber(emp ? emp.balance || 0 : 0);
     const expiryDisplay = (emp && emp.activationInProgress) ? "0000/00/00 (Processing...)" : (emp.expiry || "0000/00/00");
     
-    // 👇 تم طلایی برای فیلدها (متن مشکی) 👇
     const glassRow = (icon, label, value) => `
       <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.15);">
         <div style="color:rgba(0,0,0,0.7); font-size:13px; font-weight:bold; letter-spacing:1px;">${icon} ${label}</div>
@@ -479,7 +476,6 @@ function renderCard(emp, isAdmin) {
     lineHtml = `<div class="line-status" style="background:rgba(0,0,0,0.1); border:1px solid rgba(0,0,0,0.3); color:#000; padding:10px; border-radius:10px; text-align:center; font-weight:bold; font-size:14px; box-shadow:0 0 10px rgba(0,0,0,0.1);"><span>${lineStatus}</span></div>`;
   }
   
-  // کارت اصلی طلایی
   return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
 }
 
@@ -550,6 +546,107 @@ async function loadData() { await loadEmployeesFromDatabase(); renderAllCards();
 async function toggleLineLock(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineLocked = !emp.documents.lineLocked; await db.ref("employees/" + empId + "/documents/lineLocked").set(emp.documents.lineLocked); renderAllCards(); }
 function showLoadingOverlay() { document.getElementById('loadingOverlay').style.display = 'flex'; }
 
+// ==========================================
+// 📡 NFC READER (Web NFC API) - اضافه شده
+// ==========================================
+let nfcScanning = false;
+let nfcAbortController = null;
+
+async function startNFCScan() {
+  const statusLabel = document.getElementById('nfcStatusLabel');
+  const subLabel = document.getElementById('nfcSubLabel');
+
+  if (!('NDEFReader' in window)) {
+    showCustomAlert('⚠️ NFC is not supported on this device/browser.\nPlease use Chrome on Android.', 'NFC ERROR');
+    return;
+  }
+
+  if (nfcScanning) {
+    if (nfcAbortController) {
+      try { nfcAbortController.abort(); } catch(e) {}
+    }
+    nfcScanning = false;
+    if (statusLabel) statusLabel.textContent = 'NFC READER';
+    if (subLabel) subLabel.textContent = 'Tap card';
+    return;
+  }
+
+  try {
+    nfcScanning = true;
+    if (statusLabel) statusLabel.textContent = 'SCANNING...';
+    if (subLabel) subLabel.textContent = 'Tap NFC card now';
+    showCustomAlert('📡 Hold your NFC card near the back of the phone', 'NFC SCANNING');
+
+    const ndef = new NDEFReader();
+    nfcAbortController = new AbortController();
+
+    await ndef.scan({ signal: nfcAbortController.signal });
+
+    ndef.onreading = (event) => {
+      const message = event.message;
+      let fullText = '';
+
+      for (const record of message.records) {
+        try {
+          const decoder = new TextDecoder(record.encoding || 'utf-8');
+          const text = decoder.decode(record.data);
+          fullText += text + '\n';
+        } catch (e) {
+          fullText += '[Binary data: ' + record.data.byteLength + ' bytes]\n';
+        }
+      }
+
+      fullText = fullText.trim();
+      if (!fullText) {
+        fullText = '⚠️ No text data found on this card.';
+      }
+
+      showNFCResult(fullText);
+
+      // 🔥 اطلاع به ربات
+      if (typeof window.notifyBotCardScanned === 'function') {
+        window.notifyBotCardScanned(fullText);
+      }
+
+      if (nfcAbortController) {
+        try { nfcAbortController.abort(); } catch(e) {}
+      }
+      nfcScanning = false;
+      if (statusLabel) statusLabel.textContent = 'NFC READER';
+      if (subLabel) subLabel.textContent = 'Tap card';
+    };
+
+    ndef.onreadingerror = () => {
+      nfcScanning = false;
+      if (statusLabel) statusLabel.textContent = 'NFC READER';
+      if (subLabel) subLabel.textContent = 'Tap card';
+      showCustomAlert('❌ Could not read the card. Try again.', 'NFC ERROR');
+    };
+
+  } catch (err) {
+    console.error('NFC Error:', err);
+    nfcScanning = false;
+    if (statusLabel) statusLabel.textContent = 'NFC READER';
+    if (subLabel) subLabel.textContent = 'Tap card';
+    showCustomAlert('❌ NFC Error: ' + (err.message || 'Unknown error'), 'NFC ERROR');
+  }
+}
+
+function showNFCResult(text) {
+  const modal = document.getElementById('nfcResultModal');
+  const content = document.getElementById('nfcResultContent');
+  if (content) content.textContent = text;
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeNFCResult() {
+  const modal = document.getElementById('nfcResultModal');
+  if (modal) modal.style.display = 'none';
+}
+
+// ==========================================
+// BOOT
+// ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
   if (!navigator.onLine) { document.getElementById('app').innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#000;color:#ff5252;font-family:'Courier New',monospace;text-align:center;flex-direction:column;"><div style="font-size:60px;margin-bottom:20px;">📡</div><div style="font-size:18px;letter-spacing:2px;">NO INTERNET</div><div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:10px;">Please connect to the internet</div><button onclick="location.reload()" style="margin-top:30px;padding:12px 30px;background:rgba(255,82,82,0.2);border:1px solid #ff5252;color:#ff5252;border-radius:8px;cursor:pointer;font-family:'Courier New',monospace;">🔄 RETRY</button></div>`; return; }
   document.getElementById('mainApp').style.display = 'none';
