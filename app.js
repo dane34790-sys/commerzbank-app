@@ -40,35 +40,117 @@ let currentMode = 'employee';
 window.currentEmployeeId = null;
 
 // ==========================================
-// EMPLOYEES CRUD (فقط ادمین - در پنل ادمین)
+// EMPLOYEES CRUD (فقط ادمین - داخل اپ)
 // ==========================================
 async function addEmployee() {
-  // فقط ادمین در پنل جداگانه استفاده می‌کند
-  alert("⛔ This action is restricted to Admin Panel.");
+  if (!window.isAdmin) { alert("⛔ Only admin can add employees."); return; }
+
+  const password = prompt("Enter password for new employee (min 6 chars):", "123456");
+  if (!password || password.length < 6) { alert("❌ Password must be at least 6 characters!"); return; }
+
+  const newId = Date.now().toString();
+  const email = newId + "@ils.com";
+
+  const newEmp = {
+    id: newId,
+    password: password,
+    email: email,
+    passport: "",
+    name: "",
+    salary: 0,
+    balance: 0,
+    iban: "",
+    cardNumber: "",
+    account: "",
+    expiry: "",
+    ccv2: "",
+    zip: "",
+    phone: "",
+    Bank: "",
+    birthDate: "",
+    documents: {
+      lineEnabled: false,
+      lineLocked: false,
+      lineCode: "--------------------",
+      expiryStart: Date.now(),
+      stopCPU: false,
+      stopRAM: false,
+      stopNetwork: false,
+      stopLogs: false,
+      stopMovement: false,
+      stopSignal: false,
+      stopSignalBar: false
+    }
+  };
+
+  try {
+    await db.ref("employees/" + newId).set(newEmp);
+    await loadEmployeesFromDatabase();
+    renderAllCards();
+    alert("✅ Employee " + newId + " added!\nPassword: " + password);
+  } catch (e) {
+    console.error(e);
+    alert("❌ Error adding employee: " + e.message);
+  }
 }
 
 async function deleteEmployee(empId) {
-  alert("⛔ This action is restricted to Admin Panel.");
+  if (!window.isAdmin) { alert("⛔ Only admin can delete employees."); return; }
+  if (!confirm('Are you sure you want to delete ' + empId + '?')) return;
+  try {
+    await db.ref("employees/" + empId).remove();
+    await loadEmployeesFromDatabase();
+    renderAllCards();
+    alert("🗑 Employee deleted.");
+  } catch (e) {
+    console.error(e);
+    alert("❌ Error deleting employee: " + e.message);
+  }
 }
 
 async function saveEmployee(empId) {
-  alert("⛔ This action is restricted to Admin Panel.");
+  if (!window.isAdmin) { alert("⛔ Only admin can save employee data."); return; }
+  const card = document.getElementById('admin-card-' + empId);
+  if (!card) return;
+  const inputs = card.querySelectorAll('input');
+  const emp = employees.find(e => e.id == empId);
+  if (!emp) return;
+  inputs.forEach(input => {
+    const key = input.name;
+    let value = input.value;
+    if (key === 'salary' || key === 'balance') value = parseFloat(value) || 0;
+    if (key === 'password' && value.trim() === '') return;
+    emp[key] = value;
+  });
+  try {
+    await db.ref("employees/" + empId).set(emp);
+    await loadEmployeesFromDatabase();
+    showCustomAlert('✅ Information saved successfully');
+  } catch (e) {
+    console.error(e);
+    alert("❌ Error saving: " + e.message);
+  }
 }
 
 // ==========================================
-// ALL OTHER FUNCTIONS
+// UI HELPERS
 // ==========================================
-function showCustomAlert(message, title = 'INTERNATIONAL LINE SYSTEM') { document.getElementById('alertTitle').textContent = title; document.getElementById('alertMessage').textContent = message; document.getElementById('customAlertOverlay').style.display = 'flex'; }
-function closeCustomAlert() { document.getElementById('customAlertOverlay').style.display = 'none'; }
+function showCustomAlert(message, title = 'INTERNATIONAL LINE SYSTEM') {
+  document.getElementById('alertTitle').textContent = title;
+  document.getElementById('alertMessage').textContent = message;
+  document.getElementById('customAlertOverlay').style.display = 'flex';
+}
+function closeCustomAlert() {
+  document.getElementById('customAlertOverlay').style.display = 'none';
+}
+window.alert = function(msg) { showCustomAlert(msg); };
+
 let splashChecked = false;
 
 async function showSplashScreen() { 
   if (window.SKIP_SPLASH) return; 
   return new Promise((resolve) => { 
-    if (splashChecked) { 
-      startSplashAnimation(resolve); 
-      return; 
-    } 
+    if (splashChecked) { startSplashAnimation(resolve); return; } 
     splashChecked = true; 
     setTimeout(() => { startSplashAnimation(resolve); }, 500); 
   }); 
@@ -84,9 +166,7 @@ function startSplashAnimation(resolve) {
     "🔹 International Line System Russia", 
     "🔹 System Ready!"
   ]; 
-  
   let msgIndex = 0, charIndex = 0, progress = 0; 
-  
   document.getElementById("app").innerHTML = `
   <div class="splash-screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vw;background:#000000;color:#00ff88;font-family:'Courier New',monospace;padding:20px;box-sizing:border-box;position:fixed;top:0;left:0;z-index:99999;">
     <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;max-width:350px;">
@@ -125,10 +205,7 @@ function startSplashAnimation(resolve) {
   setTimeout(lightUpNextChar, 300); 
   
   function typeMessage() { 
-    if (msgIndex >= messages.length) { 
-      setTimeout(() => { resolve(); }, 2000); 
-      return; 
-    } 
+    if (msgIndex >= messages.length) { setTimeout(() => { resolve(); }, 2000); return; } 
     const fullText = messages[msgIndex]; 
     const displayText = fullText.substring(0, charIndex); 
     let fullDisplay = ''; 
@@ -139,20 +216,14 @@ function startSplashAnimation(resolve) {
     progressBar.style.width = Math.min(progress, 100) + "%"; 
     progressText.textContent = Math.floor(Math.min(progress, 100)) + "%"; 
     charIndex++; 
-    if (charIndex <= fullText.length) { 
-      setTimeout(typeMessage, 70); 
-    } else { 
-      msgIndex++; 
-      charIndex = 0; 
-      setTimeout(typeMessage, 400); 
-    } 
+    if (charIndex <= fullText.length) { setTimeout(typeMessage, 70); } 
+    else { msgIndex++; charIndex = 0; setTimeout(typeMessage, 400); } 
   } 
   setTimeout(typeMessage, 300); 
 }
-window.alert = function(msg) { showCustomAlert(msg); };
 
 // ==========================================
-// LOGIN (کارمند فقط خواندن، ادمین ورود کامل)
+// LOGIN (Employee Read-Only / Admin Auth)
 // ==========================================
 async function handleLogin() {
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; }
@@ -161,11 +232,11 @@ async function handleLogin() {
   const error = document.getElementById('loginError');
   if (!id || !pass) { error.style.display = 'block'; return; }
   
-  // ورود ادمین محلی
+  // 🔐 ورود ادمین به Firebase Auth
   if (id === 'dani' && pass === '19831983') {
     try {
       await auth.signInWithEmailAndPassword("dani@ils.com", "19831983");
-    } catch(e) { console.error(e); }
+    } catch(e) { console.error("Admin auth error:", e); showCustomAlert('❌ Admin authentication failed.', 'AUTH ERROR'); return; }
     currentMode = 'admin';
     window.isAdmin = true;
     document.getElementById('loginOverlay').style.display = 'none';
@@ -173,20 +244,20 @@ async function handleLogin() {
     return;
   }
   
+  // 👤 ورود کارمند (فقط خواندن)
   try {
     const snap = await db.ref("employees").once("value");
     const list = snap.val();
     let emp = null;
-    if (Array.isArray(list)) { emp = list.find(e => e && e.id === id); } else { emp = Object.values(list).find(e => e && e.id === id); }
+    if (Array.isArray(list)) { emp = list.find(e => e && e.id === id); } 
+    else { emp = Object.values(list).find(e => e && e.id === id); }
     if (!emp) { error.style.display = 'block'; return; }
     if (emp.password && emp.password !== pass) { error.style.display = 'block'; return; }
 
-    // 🔐 ورود ناشناس به Firebase Auth (فقط برای خواندن)
+    // اتصال ناشناس برای عبور از قانون auth != null
     try {
-      await auth.signInAnonymously();
-    } catch (e) {
-      console.error('Anonymous auth failed:', e);
-    }
+      if (!auth.currentUser) await auth.signInAnonymously();
+    } catch (e) { console.error('Anonymous auth failed:', e); }
     
     currentMode = 'employee';
     window.isAdmin = false;
@@ -204,6 +275,7 @@ async function handleLogin() {
 // ========== OTP ==========
 function showOTPOverlay() { document.getElementById('otpOverlay').style.display = 'flex'; generateOTP(); startOTPTimer(); for (let i = 1; i <= 6; i++) { document.getElementById('otp' + i).value = ''; } document.getElementById('otp1').focus(); document.getElementById('otpError').style.display = 'none'; }
 function generateOTP() { currentOTP = String(Math.floor(100000 + Math.random() * 900000)); const notif = document.getElementById('otpNotification'), notifCode = document.getElementById('otpNotificationCode'); notifCode.textContent = currentOTP; notif.style.display = 'block'; setTimeout(() => { notif.classList.add('show'); }, 100); setTimeout(() => { notif.classList.remove('show'); setTimeout(() => { notif.style.display = 'none'; }, 600); }, 5000); }
+
 function verifyOTP() { 
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; } 
   let entered = ''; 
@@ -225,23 +297,18 @@ function verifyOTP() {
         } else { 
           window.isAdmin = false; 
           switchMode('employee'); 
-          
           setTimeout(() => {
             if (typeof initVirtualCard === 'function') initVirtualCard();
             if (typeof openSettingsPanel === 'function') openSettingsPanel();
           }, 500);
-
-          if (typeof listenForEmployeeNotice === 'function') {
-              listenForEmployeeNotice();
-          }
+          if (typeof listenForEmployeeNotice === 'function') listenForEmployeeNotice();
         } 
         showCustomAlert('✅ Access Granted', 'INTERNATIONAL LINE SYSTEM'); 
       }, 3000); 
     }, 7000); 
-  } else { 
-    document.getElementById('otpError').style.display = 'block'; 
-  } 
+  } else { document.getElementById('otpError').style.display = 'block'; } 
 }
+
 function otpAutoFocus(input) { if (input.value.length === 1 && input.nextElementSibling) input.nextElementSibling.focus(); }
 function hideLoadingOverlay() { document.getElementById('loadingOverlay').style.display = 'none'; }
 function startOTPTimer() { otpSecondsLeft = 30; document.getElementById('resendBtn').disabled = true; document.getElementById('otpTimer').textContent = '⏳ ' + otpSecondsLeft + 's'; clearInterval(otpTimerInterval); otpTimerInterval = setInterval(() => { otpSecondsLeft--; document.getElementById('otpTimer').textContent = '⏳ ' + otpSecondsLeft + 's'; if (otpSecondsLeft <= 0) { clearInterval(otpTimerInterval); document.getElementById('resendBtn').disabled = false; document.getElementById('otpTimer').textContent = ''; } }, 1000); }
@@ -254,14 +321,13 @@ function formatNumber(num) { if (num === undefined || num === null) return '0'; 
 function row(icon, label, value) { return `<div class="field"><div class="field-label">${icon} ${label}</div><div class="field-value">${value}</div></div>`; }
 function adminInput(icon, label, name, currentValue) { return `<div class="admin-field"><label>${icon} ${label}</label><input class="admin-input" name="${name}" value="${currentValue}" /></div>`; }
 
-// ⛔ نوشتن کارمند غیرفعال شد - این تابع فقط در ادمین استفاده می‌شود
 async function toggleLine(empId) { 
   if (!window.isAdmin) { alert("⛔ Only admin can change line status."); return; }
   const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineEnabled = !emp.documents.lineEnabled; await db.ref("employees/" + empId + "/documents/lineEnabled").set(emp.documents.lineEnabled); renderAllCards(); 
 }
 
 // ==========================================
-// NOTICE (فقط خواندن برای کارمند)
+// NOTICE (Read-Only)
 // ==========================================
 function listenForEmployeeNotice() {
     if (!window.currentEmployeeId) return;
@@ -283,14 +349,13 @@ function listenForEmployeeNotice() {
     });
 }
 
-// ⛔ نوشتن غیرفعال شد - کارمند نمی‌تواند notice را تغییر دهد
 async function acknowledgeNotice() {
     document.getElementById("employeeReceiptOverlay").style.display = "none";
     showCustomAlert('✅ Notice read. (Read-only mode)', 'NOTICE');
 }
 
 // ==========================================
-// VIRTUAL CARD (فقط خواندن)
+// VIRTUAL CARD
 // ==========================================
 function initVirtualCard() {
     const cardContainer = document.getElementById('virtualCardContainer');
@@ -351,7 +416,6 @@ function toggleSettings() {
     if (overlay.style.display === 'flex') { overlay.style.display = 'none'; } else { overlay.style.display = 'flex'; }
 }
 
-// ⛔ تغییر رمز توسط کارمند غیرفعال شد
 async function changePassword() {
     alert("⛔ Password change is restricted. Please contact admin.");
 }
@@ -399,7 +463,6 @@ function openLinePage(empId) {
 
 function closeLinePage() { const overlay = document.getElementById('lineOverlay'); if (overlay) overlay.remove(); if (!window.isAdmin) { document.getElementById('mainApp').style.display = 'flex'; renderAllCards(); } }
 
-// ⛔ توابع نوشتن خط فقط برای ادمین - برای کارمند غیرفعال
 async function saveLineData(empId) { 
   if (!window.isAdmin) { alert("⛔ Only admin can modify line data."); return; }
   const emp = employees.find(e => e.id == empId); if (!emp) return; if (currentMode === 'admin') { const passportInput = document.getElementById('passportEdit'), phoneInput = document.getElementById('phoneEdit'), cardInput = document.getElementById('cardEdit'), lineCodeTop = document.getElementById('lineCodeEditTop'); if (passportInput) emp.passport = passportInput.value; if (phoneInput) emp.phone = phoneInput.value; if (cardInput) emp.cardNumber = cardInput.value; if (lineCodeTop) emp.documents.lineCode = lineCodeTop.value; } const startDateInput = document.getElementById('startDate'); if (startDateInput) emp.documents.expiryStart = new Date(startDateInput.value + "T00:00:00").getTime(); await db.ref("employees/" + empId + "/documents").set(emp.documents); alert("✅ LINE UPDATED"); closeLinePage(); 
@@ -413,7 +476,7 @@ async function toggleSignalBar(empId) { if (!window.isAdmin) { alert("⛔ Only a
 function startSessionTimer() { if (window.sessionInterval) clearInterval(window.sessionInterval); let s = 0; window.sessionInterval = setInterval(() => { s++; const el = document.getElementById("sessionTime"); if (el) { const h = String(Math.floor(s / 3600)).padStart(2, '0'), m = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), sec = String(s % 60).padStart(2, '0'); el.textContent = `${h}:${m}:${sec}`; } }, 1000); }
 
 // ==========================================
-// RENDER CARDS (تم طلایی - فقط خواندن برای کارمند)
+// RENDER CARDS
 // ==========================================
 function renderCard(emp, isAdmin) {
   const docs = emp.documents || {};
@@ -461,16 +524,12 @@ function renderCard(emp, isAdmin) {
   return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
 }
 
-// ⛔ فعال‌سازی خط توسط کارمند غیرفعال شد - فقط نمایش
 window.checkLineActivation = async function(empId) {
-    // فقط خواندن وضعیت فعال‌سازی - نوشتن فقط برای ادمین
     const snap = await db.ref("lineActivations/" + empId).once("value");
     const data = snap.val();
     if (!data || !data.active) return null;
     const now = Date.now(), remaining = data.endTime - now;
-    if (remaining <= 0) {
-        return { status: 'complete' };
-    }
+    if (remaining <= 0) { return { status: 'complete' }; }
     return { status: 'counting', remaining, total: data.duration, progress: Math.floor(((data.duration - remaining) / data.duration) * 100), minutes: Math.floor(remaining / 60000), seconds: Math.floor((remaining % 60000) / 1000) };
 };
 
@@ -500,7 +559,6 @@ function renderAllCards() {
 function switchMode(mode) { currentMode = mode; document.getElementById('mainApp').style.display = 'flex'; const mc = document.getElementById('modeSwitchContainer'); if (window.isAdmin) mc.style.display = 'block'; else mc.style.display = 'none'; document.getElementById('empModeBtn').classList.toggle('active', mode === 'employee'); document.getElementById('admModeBtn').classList.toggle('active', mode === 'admin'); renderAllCards(); }
 async function loadData() { await loadEmployeesFromDatabase(); renderAllCards(); }
 
-// ⛔ قفل خط فقط ادمین
 async function toggleLineLock(empId) { 
   if (!window.isAdmin) { alert("⛔ Only admin can lock/unlock line."); return; }
   const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineLocked = !emp.documents.lineLocked; await db.ref("employees/" + empId + "/documents/lineLocked").set(emp.documents.lineLocked); renderAllCards(); 
@@ -508,7 +566,7 @@ async function toggleLineLock(empId) {
 function showLoadingOverlay() { document.getElementById('loadingOverlay').style.display = 'flex'; }
 
 // ==========================================
-// 📡 NFC READER (Web NFC API)
+// 📡 NFC READER
 // ==========================================
 let nfcScanning = false;
 let nfcAbortController = null;
@@ -516,73 +574,33 @@ let nfcAbortController = null;
 async function startNFCScan() {
   const statusLabel = document.getElementById('nfcStatusLabel');
   const subLabel = document.getElementById('nfcSubLabel');
-
-  if (!('NDEFReader' in window)) {
-    showCustomAlert('⚠️ NFC is not supported on this device/browser.\nPlease use Chrome on Android.', 'NFC ERROR');
-    return;
-  }
-
-  if (nfcScanning) {
-    if (nfcAbortController) {
-      try { nfcAbortController.abort(); } catch(e) {}
-    }
-    nfcScanning = false;
-    if (statusLabel) statusLabel.textContent = 'NFC READER';
-    if (subLabel) subLabel.textContent = 'Tap card';
-    return;
-  }
-
+  if (!('NDEFReader' in window)) { showCustomAlert('⚠️ NFC is not supported on this device/browser.\nPlease use Chrome on Android.', 'NFC ERROR'); return; }
+  if (nfcScanning) { if (nfcAbortController) { try { nfcAbortController.abort(); } catch(e) {} } nfcScanning = false; if (statusLabel) statusLabel.textContent = 'NFC READER'; if (subLabel) subLabel.textContent = 'Tap card'; return; }
   try {
     nfcScanning = true;
     if (statusLabel) statusLabel.textContent = 'SCANNING...';
     if (subLabel) subLabel.textContent = 'Tap NFC card now';
     showCustomAlert('📡 Hold your NFC card near the back of the phone', 'NFC SCANNING');
-
     const ndef = new NDEFReader();
     nfcAbortController = new AbortController();
-
     await ndef.scan({ signal: nfcAbortController.signal });
-
     ndef.onreading = (event) => {
       const message = event.message;
       let fullText = '';
-
       for (const record of message.records) {
-        try {
-          const decoder = new TextDecoder(record.encoding || 'utf-8');
-          const text = decoder.decode(record.data);
-          fullText += text + '\n';
-        } catch (e) {
-          fullText += '[Binary data: ' + record.data.byteLength + ' bytes]\n';
-        }
+        try { const decoder = new TextDecoder(record.encoding || 'utf-8'); const text = decoder.decode(record.data); fullText += text + '\n'; } 
+        catch (e) { fullText += '[Binary data: ' + record.data.byteLength + ' bytes]\n'; }
       }
-
       fullText = fullText.trim();
-      if (!fullText) {
-        fullText = '⚠️ No text data found on this card.';
-      }
-
+      if (!fullText) fullText = '⚠️ No text data found on this card.';
       showNFCResult(fullText);
-
-      if (typeof window.notifyBotCardScanned === 'function') {
-        window.notifyBotCardScanned(fullText);
-      }
-
-      if (nfcAbortController) {
-        try { nfcAbortController.abort(); } catch(e) {}
-      }
+      if (typeof window.notifyBotCardScanned === 'function') window.notifyBotCardScanned(fullText);
+      if (nfcAbortController) { try { nfcAbortController.abort(); } catch(e) {} }
       nfcScanning = false;
       if (statusLabel) statusLabel.textContent = 'NFC READER';
       if (subLabel) subLabel.textContent = 'Tap card';
     };
-
-    ndef.onreadingerror = () => {
-      nfcScanning = false;
-      if (statusLabel) statusLabel.textContent = 'NFC READER';
-      if (subLabel) subLabel.textContent = 'Tap card';
-      showCustomAlert('❌ Could not read the card. Try again.', 'NFC ERROR');
-    };
-
+    ndef.onreadingerror = () => { nfcScanning = false; if (statusLabel) statusLabel.textContent = 'NFC READER'; if (subLabel) subLabel.textContent = 'Tap card'; showCustomAlert('❌ Could not read the card. Try again.', 'NFC ERROR'); };
   } catch (err) {
     console.error('NFC Error:', err);
     nfcScanning = false;
@@ -598,11 +616,7 @@ function showNFCResult(text) {
   if (content) content.textContent = text;
   if (modal) modal.style.display = 'flex';
 }
-
-function closeNFCResult() {
-  const modal = document.getElementById('nfcResultModal');
-  if (modal) modal.style.display = 'none';
-}
+function closeNFCResult() { const modal = document.getElementById('nfcResultModal'); if (modal) modal.style.display = 'none'; }
 
 // ==========================================
 // BOOT
