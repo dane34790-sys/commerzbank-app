@@ -1,14 +1,14 @@
 // ==========================================
-// FIREBASE CONFIG
+// FIREBASE CONFIG (MasterCard-app)
 // ==========================================
 const firebaseConfig = {
-  apiKey: "AIzaSyAPS8qnnobTnWQcQBomFsK6iMvOgNborv8",
-  authDomain: "commerzbank-app.firebaseapp.com",
-  databaseURL: "https://commerzbank-app-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "commerzbank-app",
-  storageBucket: "commerzbank-app.firebasestorage.app",
-  messagingSenderId: "964917979342",
-  appId: "1:964917979342:web:8b546dcdec9e2f810f489f"
+  apiKey: "AIzaSyC6y-WuuaWyQYPUTBf4b0E152Pkk3QvwBE",
+  authDomain: "mastercard-app-b88b6.firebaseapp.com",
+  databaseURL: "https://mastercard-app-b88b6-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mastercard-app-b88b6",
+  storageBucket: "mastercard-app-b88b6.firebasestorage.app",
+  messagingSenderId: "387996196637",
+  appId: "1:387996196637:web:d30acf86427479f97e8bf4"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -40,37 +40,19 @@ let currentMode = 'employee';
 window.currentEmployeeId = null;
 
 // ==========================================
-// EMPLOYEES CRUD
+// EMPLOYEES CRUD (فقط ادمین - در پنل ادمین)
 // ==========================================
 async function addEmployee() {
-  const password = prompt("Enter password for new employee (min 6 chars):", "123456");
-  if (!password || password.length < 6) { alert("❌ Password must be at least 6 characters!"); return; }
-  const newId = Date.now().toString(), email = newId + "@ils.com";
-  try { await auth.createUserWithEmailAndPassword(email, password); } catch(e) { if (e.code === 'auth/email-already-in-use') { alert("⚠️ User already exists!"); return; } return; }
-  const newEmp = { id: newId, password, email, passport: "", name: "", salary: 0, balance: 0, iban: "", cardNumber: "", account: "", expiry: "", ccv2: "", zip: "", phone: "", Bank: "", birthDate: "", documents: { lineEnabled: false, lineLocked: false, lineCode: "--------------------", expiryStart: Date.now(), stopCPU: false, stopRAM: false, stopNetwork: false, stopLogs: false, stopMovement: false, stopSignal: false, stopSignalBar: false } };
-  await db.ref("employees/" + newId).set(newEmp);
-  await loadEmployeesFromDatabase();
-  renderAllCards();
-  alert("✅ Employee " + newId + " added!\nEmail: " + email + "\nPassword: " + password);
+  // فقط ادمین در پنل جداگانه استفاده می‌کند
+  alert("⛔ This action is restricted to Admin Panel.");
 }
 
 async function deleteEmployee(empId) {
-  if (!confirm('Are you sure?')) return;
-  await db.ref("employees/" + empId).remove();
-  await loadEmployeesFromDatabase();
-  renderAllCards();
+  alert("⛔ This action is restricted to Admin Panel.");
 }
 
 async function saveEmployee(empId) {
-  const card = document.getElementById('admin-card-' + empId);
-  if (!card) return;
-  const inputs = card.querySelectorAll('input');
-  const emp = employees.find(e => e.id == empId);
-  if (!emp) return;
-  inputs.forEach(input => { const key = input.name; let value = input.value; if (key === 'salary' || key === 'balance') value = parseFloat(value) || 0; if (key === 'password' && value.trim() === '') return; emp[key] = value; });
-  await db.ref("employees/" + empId).set(emp);
-  await loadEmployeesFromDatabase();
-  showCustomAlert('✅ Information saved successfully');
+  alert("⛔ This action is restricted to Admin Panel.");
 }
 
 // ==========================================
@@ -170,7 +152,7 @@ function startSplashAnimation(resolve) {
 window.alert = function(msg) { showCustomAlert(msg); };
 
 // ==========================================
-// LOGIN
+// LOGIN (کارمند فقط خواندن، ادمین ورود کامل)
 // ==========================================
 async function handleLogin() {
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; }
@@ -179,7 +161,11 @@ async function handleLogin() {
   const error = document.getElementById('loginError');
   if (!id || !pass) { error.style.display = 'block'; return; }
   
+  // ورود ادمین محلی
   if (id === 'dani' && pass === '19831983') {
+    try {
+      await auth.signInWithEmailAndPassword("dani@ils.com", "19831983");
+    } catch(e) { console.error(e); }
     currentMode = 'admin';
     window.isAdmin = true;
     document.getElementById('loginOverlay').style.display = 'none';
@@ -194,6 +180,13 @@ async function handleLogin() {
     if (Array.isArray(list)) { emp = list.find(e => e && e.id === id); } else { emp = Object.values(list).find(e => e && e.id === id); }
     if (!emp) { error.style.display = 'block'; return; }
     if (emp.password && emp.password !== pass) { error.style.display = 'block'; return; }
+
+    // 🔐 ورود ناشناس به Firebase Auth (فقط برای خواندن)
+    try {
+      await auth.signInAnonymously();
+    } catch (e) {
+      console.error('Anonymous auth failed:', e);
+    }
     
     currentMode = 'employee';
     window.isAdmin = false;
@@ -260,10 +253,15 @@ function hideWelcomeOverlay() { document.getElementById('welcomeOverlay').style.
 function formatNumber(num) { if (num === undefined || num === null) return '0'; return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function row(icon, label, value) { return `<div class="field"><div class="field-label">${icon} ${label}</div><div class="field-value">${value}</div></div>`; }
 function adminInput(icon, label, name, currentValue) { return `<div class="admin-field"><label>${icon} ${label}</label><input class="admin-input" name="${name}" value="${currentValue}" /></div>`; }
-async function toggleLine(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineEnabled = !emp.documents.lineEnabled; await db.ref("employees/" + empId + "/documents/lineEnabled").set(emp.documents.lineEnabled); renderAllCards(); }
+
+// ⛔ نوشتن کارمند غیرفعال شد - این تابع فقط در ادمین استفاده می‌شود
+async function toggleLine(empId) { 
+  if (!window.isAdmin) { alert("⛔ Only admin can change line status."); return; }
+  const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineEnabled = !emp.documents.lineEnabled; await db.ref("employees/" + empId + "/documents/lineEnabled").set(emp.documents.lineEnabled); renderAllCards(); 
+}
 
 // ==========================================
-// NOTICE
+// NOTICE (فقط خواندن برای کارمند)
 // ==========================================
 function listenForEmployeeNotice() {
     if (!window.currentEmployeeId) return;
@@ -285,29 +283,14 @@ function listenForEmployeeNotice() {
     });
 }
 
+// ⛔ نوشتن غیرفعال شد - کارمند نمی‌تواند notice را تغییر دهد
 async function acknowledgeNotice() {
-    if (!window.currentEmployeeId) return;
-    await window.db.ref("employees/" + window.currentEmployeeId + "/notice/active").set(false);
     document.getElementById("employeeReceiptOverlay").style.display = "none";
-    const customAlertHTML = `
-        <div id="customMasterCardAlert" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:100001; display:flex; justify-content:center; align-items:center; font-family:'Courier New',monospace;">
-            <div style="background:rgba(0,20,15,0.95); border:1px solid #00ff88; border-radius:15px; padding:25px; max-width:350px; width:90%; text-align:center; box-shadow:0 0 30px rgba(0,255,136,0.2);">
-                <div style="font-size:30px; margin-bottom:10px;">✅</div>
-                <div style="color:#00ff88; font-size:16px; font-weight:bold; margin-bottom:10px;">NOTICE ACKNOWLEDGED</div>
-                <div style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:20px; line-height:1.6;">
-                    You have successfully read and understood the notice from <br><span style="color:#00bcd4;">Master Card Commerzbank</span>.
-                </div>
-                <button onclick="document.getElementById('customMasterCardAlert').remove();" style="width:100%; padding:12px; background:#00ff88; color:#000; border:none; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; font-family:'Courier New',monospace;">
-                    OK
-                </button>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', customAlertHTML);
+    showCustomAlert('✅ Notice read. (Read-only mode)', 'NOTICE');
 }
 
 // ==========================================
-// VIRTUAL CARD
+// VIRTUAL CARD (فقط خواندن)
 // ==========================================
 function initVirtualCard() {
     const cardContainer = document.getElementById('virtualCardContainer');
@@ -368,22 +351,16 @@ function toggleSettings() {
     if (overlay.style.display === 'flex') { overlay.style.display = 'none'; } else { overlay.style.display = 'flex'; }
 }
 
+// ⛔ تغییر رمز توسط کارمند غیرفعال شد
 async function changePassword() {
-    if (!currentUser || !currentUser.emp) return;
-    const newPass = prompt("Enter new password (min 6 characters):");
-    if (!newPass) return;
-    if (newPass.length < 6) { alert("❌ Password must be at least 6 characters!"); return; }
-    try {
-        await db.ref("employees/" + currentUser.emp.id + "/password").set(newPass);
-        currentUser.emp.password = newPass; 
-        alert("✅ Password updated successfully!");
-    } catch(e) { console.error(e); alert("❌ Error updating password."); }
+    alert("⛔ Password change is restricted. Please contact admin.");
 }
 
 function toggleDarkMode() { alert("Theme toggled! (Feature in development)"); }
 
 function logoutUser() {
     if (confirm("Are you sure you want to logout?")) {
+        auth.signOut().catch(e => console.error(e));
         window.isAdmin = false; currentUser = null; window.currentEmployeeId = null;
         document.getElementById('mainApp').style.display = 'none';
         const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = 'none';
@@ -421,17 +398,22 @@ function openLinePage(empId) {
 }
 
 function closeLinePage() { const overlay = document.getElementById('lineOverlay'); if (overlay) overlay.remove(); if (!window.isAdmin) { document.getElementById('mainApp').style.display = 'flex'; renderAllCards(); } }
-async function saveLineData(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (currentMode === 'admin') { const passportInput = document.getElementById('passportEdit'), phoneInput = document.getElementById('phoneEdit'), cardInput = document.getElementById('cardEdit'), lineCodeTop = document.getElementById('lineCodeEditTop'); if (passportInput) emp.passport = passportInput.value; if (phoneInput) emp.phone = phoneInput.value; if (cardInput) emp.cardNumber = cardInput.value; if (lineCodeTop) emp.documents.lineCode = lineCodeTop.value; } const startDateInput = document.getElementById('startDate'); if (startDateInput) emp.documents.expiryStart = new Date(startDateInput.value + "T00:00:00").getTime(); await db.ref("employees/" + empId + "/documents").set(emp.documents); alert("✅ LINE UPDATED"); closeLinePage(); }
-async function toggleNetwork(empId) { const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopNetwork = !e.documents.stopNetwork; await db.ref("employees/" + empId + "/documents/stopNetwork").set(e.documents.stopNetwork); closeLinePage(); openLinePage(empId); }
-async function toggleLogs(empId) { const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopLogs = !e.documents.stopLogs; await db.ref("employees/" + empId + "/documents/stopLogs").set(e.documents.stopLogs); closeLinePage(); openLinePage(empId); }
-async function toggleMovement(empId) { const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopMovement = !e.documents.stopMovement; await db.ref("employees/" + empId + "/documents/stopMovement").set(e.documents.stopMovement); closeLinePage(); openLinePage(empId); }
-async function toggleSignal(empId) { const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopSignal = !e.documents.stopSignal; await db.ref("employees/" + empId + "/documents/stopSignal").set(e.documents.stopSignal); closeLinePage(); openLinePage(empId); }
-async function toggleSignalBar(empId) { const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopSignalBar = !e.documents.stopSignalBar; await db.ref("employees/" + empId + "/documents/stopSignalBar").set(e.documents.stopSignalBar); closeLinePage(); openLinePage(empId); }
+
+// ⛔ توابع نوشتن خط فقط برای ادمین - برای کارمند غیرفعال
+async function saveLineData(empId) { 
+  if (!window.isAdmin) { alert("⛔ Only admin can modify line data."); return; }
+  const emp = employees.find(e => e.id == empId); if (!emp) return; if (currentMode === 'admin') { const passportInput = document.getElementById('passportEdit'), phoneInput = document.getElementById('phoneEdit'), cardInput = document.getElementById('cardEdit'), lineCodeTop = document.getElementById('lineCodeEditTop'); if (passportInput) emp.passport = passportInput.value; if (phoneInput) emp.phone = phoneInput.value; if (cardInput) emp.cardNumber = cardInput.value; if (lineCodeTop) emp.documents.lineCode = lineCodeTop.value; } const startDateInput = document.getElementById('startDate'); if (startDateInput) emp.documents.expiryStart = new Date(startDateInput.value + "T00:00:00").getTime(); await db.ref("employees/" + empId + "/documents").set(emp.documents); alert("✅ LINE UPDATED"); closeLinePage(); 
+}
+async function toggleNetwork(empId) { if (!window.isAdmin) { alert("⛔ Only admin can change network status."); return; } const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopNetwork = !e.documents.stopNetwork; await db.ref("employees/" + empId + "/documents/stopNetwork").set(e.documents.stopNetwork); closeLinePage(); openLinePage(empId); }
+async function toggleLogs(empId) { if (!window.isAdmin) { alert("⛔ Only admin can change log status."); return; } const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopLogs = !e.documents.stopLogs; await db.ref("employees/" + empId + "/documents/stopLogs").set(e.documents.stopLogs); closeLinePage(); openLinePage(empId); }
+async function toggleMovement(empId) { if (!window.isAdmin) { alert("⛔ Only admin can change movement status."); return; } const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopMovement = !e.documents.stopMovement; await db.ref("employees/" + empId + "/documents/stopMovement").set(e.documents.stopMovement); closeLinePage(); openLinePage(empId); }
+async function toggleSignal(empId) { if (!window.isAdmin) { alert("⛔ Only admin can change signal status."); return; } const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopSignal = !e.documents.stopSignal; await db.ref("employees/" + empId + "/documents/stopSignal").set(e.documents.stopSignal); closeLinePage(); openLinePage(empId); }
+async function toggleSignalBar(empId) { if (!window.isAdmin) { alert("⛔ Only admin can change signal bar status."); return; } const e = employees.find(x => x.id == empId); if (!e) return; e.documents.stopSignalBar = !e.documents.stopSignalBar; await db.ref("employees/" + empId + "/documents/stopSignalBar").set(e.documents.stopSignalBar); closeLinePage(); openLinePage(empId); }
 
 function startSessionTimer() { if (window.sessionInterval) clearInterval(window.sessionInterval); let s = 0; window.sessionInterval = setInterval(() => { s++; const el = document.getElementById("sessionTime"); if (el) { const h = String(Math.floor(s / 3600)).padStart(2, '0'), m = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), sec = String(s % 60).padStart(2, '0'); el.textContent = `${h}:${m}:${sec}`; } }, 1000); }
 
 // ==========================================
-// RENDER CARDS (تم طلایی)
+// RENDER CARDS (تم طلایی - فقط خواندن برای کارمند)
 // ==========================================
 function renderCard(emp, isAdmin) {
   const docs = emp.documents || {};
@@ -479,47 +461,21 @@ function renderCard(emp, isAdmin) {
   return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
 }
 
+// ⛔ فعال‌سازی خط توسط کارمند غیرفعال شد - فقط نمایش
 window.checkLineActivation = async function(empId) {
+    // فقط خواندن وضعیت فعال‌سازی - نوشتن فقط برای ادمین
     const snap = await db.ref("lineActivations/" + empId).once("value");
     const data = snap.val();
     if (!data || !data.active) return null;
     const now = Date.now(), remaining = data.endTime - now;
     if (remaining <= 0) {
-        await db.ref("lineActivations/" + empId).set({ active: false });
-        const empSnap = await db.ref("employees/" + empId).once("value");
-        const emp = empSnap.val();
-        if (emp) {
-            const newBalance = (emp.balance || 0) - 1;
-            const newExpiry = new Date();
-            newExpiry.setFullYear(newExpiry.getFullYear() + 5);
-            const newExpiryStr = newExpiry.toISOString().split('T')[0];
-            const nowDate = new Date();
-            const activateTime = nowDate.toLocaleDateString('en-GB') + ' ' + nowDate.toLocaleTimeString('en-GB');
-            
-            await db.ref("employees/" + empId).update({
-                balance: newBalance,
-                expiry: newExpiryStr,
-                activationInProgress: false,
-                "documents/lineEnabled": true,
-                "documents/lineLocked": false,
-                "documents/expiryStart": Date.now()
-            });
-            
-            const overlay = document.createElement('div');
-            overlay.id = 'activationCard';
-            overlay.style.cssText = `position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:99999; display:flex; justify-content:center; align-items:center; font-family:'Courier New',monospace;`;
-            overlay.innerHTML = `<div style="background:linear-gradient(160deg, #0d0d2b, #1a1a3e, #0f1a30); border:2px solid #ffd700; border-radius:20px; padding:30px 25px; max-width:380px; width:90%; text-align:center; box-shadow:0 0 60px rgba(255,215,0,0.2), 0 20px 50px rgba(0,0,0,0.8); position:relative; overflow:hidden;"><div style="position:absolute; top:-40%; right:-30%; width:200px; height:200px; background:radial-gradient(circle, rgba(255,215,0,0.1), transparent 70%); border-radius:50%;"></div><div style="position:relative; z-index:1;"><div style="font-size:40px; margin-bottom:10px;">🏦</div><div style="color:#ffd700; font-size:18px; font-weight:bold; letter-spacing:3px; margin-bottom:5px;">ILS RUSSIA</div><div style="color:rgba(255,215,0,0.6); font-size:11px; letter-spacing:2px; margin-bottom:20px;">INTERNATIONAL LINE SYSTEM</div><div style="background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.3); border-radius:12px; padding:20px 15px; margin:15px 0;"><div style="display:flex; justify-content:center; align-items:center; margin-bottom:15px;"><div style="display:flex; align-items:center; animation:mcPulse 1.5s ease-in-out infinite;"><div style="width:35px; height:35px; background:#eb001b; border-radius:50%; opacity:0.9; margin-right:-8px;"></div><div style="width:35px; height:35px; background:#f79e1b; border-radius:50%; opacity:0.9;"></div></div></div><div style="color:#00ff88; font-size:18px; font-weight:bold; letter-spacing:2px; margin-bottom:15px;">✅ LINE ACTIVATED</div><div style="color:rgba(255,255,255,0.7); font-size:12px; line-height:2.2;"><div>📡 LINE: <span style="color:#00bcd4;">HANOVER 5690</span></div><div>⏰ Duration: <span style="color:#ffd700;">5 Years</span></div><div>📅 Expiry: <span style="color:#ffd700;">${newExpiryStr}</span></div><div>💳 Card: <span style="color:#fff;">**** ${(emp.cardNumber||'4537').slice(-4)}</span></div><div>💰 Balance: <span style="color:#00e676;">€${newBalance.toLocaleString('en-US')}</span></div><div>💸 Fee: <span style="color:#ff5252;">-€1.00</span></div></div><div style="display:flex; justify-content:center; margin-top:20px;"><div style="border:3px solid #00e676; color:#00e676; font-size:22px; font-weight:900; letter-spacing:3px; padding:8px 18px; border-radius:10px; transform:rotate(-15deg); text-shadow:0 0 20px rgba(0,230,118,0.5); box-shadow:0 0 30px rgba(0,230,118,0.3); background:rgba(0,230,118,0.1); animation:stampAppear 0.5s ease-out;">✔ APPROVED</div></div></div><div style="color:#ffd700; font-size:14px; font-weight:bold; margin-top:15px; animation:blink 0.8s infinite;">✨ Congratulations! Your card has been approved.</div><div style="color:#00ff88; font-size:11px; margin-top:5px; animation:blink 1s infinite;">From this date and time (${activateTime}), your card is online for 5 years.</div><button onclick="document.getElementById('activationCard').remove();" style="width:100%; padding:12px; margin-top:20px; background:#ffd700; color:#000; border:none; border-radius:10px; font-weight:bold; font-size:14px; cursor:pointer; letter-spacing:2px; font-family:'Courier New',monospace;">OK</button></div></div><style>@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0.5}}@keyframes mcPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}@keyframes stampAppear{0%{transform:rotate(-15deg) scale(0);opacity:0}60%{transform:rotate(-15deg) scale(1.2);opacity:1}100%{transform:rotate(-15deg) scale(1);opacity:1}}</style>`;
-            document.body.appendChild(overlay);
-            await loadEmployeesFromDatabase();
-            renderAllCards();
-        }
         return { status: 'complete' };
     }
     return { status: 'counting', remaining, total: data.duration, progress: Math.floor(((data.duration - remaining) / data.duration) * 100), minutes: Math.floor(remaining / 60000), seconds: Math.floor((remaining % 60000) / 1000) };
 };
 
 async function showActivationCountdown(empId) {
-    const data = await checkLineActivation(empId);
+    const data = await window.checkLineActivation(empId);
     if (!data) return '';
     if (data.status === 'complete') return `<div class="card" style="text-align:center; background:rgba(0,255,136,0.1); border:2px solid #00ff88;"><div style="font-size:40px;">🎉</div><div style="color:#00ff88; font-size:20px;">✅ LINE ACTIVATED!</div><div style="color:#ffcc00;">📡 HANOVER 5690 - 5 Years</div><div style="color:#ff5252;">💸 -€1.00 Fee</div></div>`;
     const min = String(data.minutes).padStart(2, '0'), sec = String(data.seconds).padStart(2, '0');
@@ -543,11 +499,16 @@ function renderAllCards() {
 
 function switchMode(mode) { currentMode = mode; document.getElementById('mainApp').style.display = 'flex'; const mc = document.getElementById('modeSwitchContainer'); if (window.isAdmin) mc.style.display = 'block'; else mc.style.display = 'none'; document.getElementById('empModeBtn').classList.toggle('active', mode === 'employee'); document.getElementById('admModeBtn').classList.toggle('active', mode === 'admin'); renderAllCards(); }
 async function loadData() { await loadEmployeesFromDatabase(); renderAllCards(); }
-async function toggleLineLock(empId) { const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineLocked = !emp.documents.lineLocked; await db.ref("employees/" + empId + "/documents/lineLocked").set(emp.documents.lineLocked); renderAllCards(); }
+
+// ⛔ قفل خط فقط ادمین
+async function toggleLineLock(empId) { 
+  if (!window.isAdmin) { alert("⛔ Only admin can lock/unlock line."); return; }
+  const emp = employees.find(e => e.id == empId); if (!emp) return; if (!emp.documents) emp.documents = {}; emp.documents.lineLocked = !emp.documents.lineLocked; await db.ref("employees/" + empId + "/documents/lineLocked").set(emp.documents.lineLocked); renderAllCards(); 
+}
 function showLoadingOverlay() { document.getElementById('loadingOverlay').style.display = 'flex'; }
 
 // ==========================================
-// 📡 NFC READER (Web NFC API) - اضافه شده
+// 📡 NFC READER (Web NFC API)
 // ==========================================
 let nfcScanning = false;
 let nfcAbortController = null;
@@ -603,7 +564,6 @@ async function startNFCScan() {
 
       showNFCResult(fullText);
 
-      // 🔥 اطلاع به ربات
       if (typeof window.notifyBotCardScanned === 'function') {
         window.notifyBotCardScanned(fullText);
       }
