@@ -13,76 +13,20 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   
   <style>
-    body {
-      background: #000000 !important;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-    body.logged-in {
-      background: url('images/employee-bg.png') no-repeat center center fixed !important;
-      background-size: cover !important;
-    }
-    #app {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 99999;
-      background: #000000;
-    }
-
-    #chatBtn {
-      position: fixed; bottom: 20px; right: 20px; width: 65px; height: 65px;
-      background: #000; border-radius: 50%; display: flex; justify-content: center; align-items: center;
-      box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4); border: 2px solid #ffd700;
-      cursor: pointer; z-index: 99998; transition: transform 0.2s; overflow: hidden;
-    }
+    body { background: #000000 !important; margin: 0; padding: 0; overflow: hidden; }
+    body.logged-in { background: url('images/employee-bg.png') no-repeat center center fixed !important; background-size: cover !important; }
+    #app { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 99999; background: #000000; }
+    #chatBtn { position: fixed; bottom: 20px; right: 20px; width: 65px; height: 65px; background: #000; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4); border: 2px solid #ffd700; cursor: pointer; z-index: 99998; transition: transform 0.2s; overflow: hidden; }
     #chatBtn:active { transform: scale(0.9); }
     #chatBtn img { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; }
-
-    #chatBox {
-      display: none; position: fixed; bottom: 90px; right: 20px; width: calc(100% - 40px); max-width: 350px; height: 400px;
-      background: rgba(15, 15, 30, 0.95); backdrop-filter: blur(15px); border: 1px solid #00bcd4;
-      border-radius: 20px; z-index: 99998; flex-direction: column; overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-family: 'Segoe UI', sans-serif;
-    }
-
-    #otpNotification {
-      top: 50% !important; bottom: auto !important; transform: translate(-50%, -50%) scale(0.8) !important;
-      opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; border-radius: 20px !important;
-    }
-    #otpNotification.show {
-      top: 50% !important; transform: translate(-50%, -50%) scale(1) !important; opacity: 1;
-    }
-
-    #employeeReceiptOverlay {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 100000;
-      justify-content: center; align-items: center; padding: 20px;
-    }
-    .notice-box {
-      background: rgba(0,20,15,0.95); border: 1px solid #00ff88; border-radius: 15px;
-      padding: 25px; max-width: 400px; width: 100%; text-align: center;
-      box-shadow: 0 0 30px rgba(0,255,136,0.2); font-family: 'Courier New', monospace;
-    }
-
+    #chatBox { display: none; position: fixed; bottom: 90px; right: 20px; width: calc(100% - 40px); max-width: 350px; height: 400px; background: rgba(15, 15, 30, 0.95); backdrop-filter: blur(15px); border: 1px solid #00bcd4; border-radius: 20px; z-index: 99998; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-family: 'Segoe UI', sans-serif; }
+    #otpNotification { top: 50% !important; bottom: auto !important; transform: translate(-50%, -50%) scale(0.8) !important; opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; border-radius: 20px !important; }
+    #otpNotification.show { top: 50% !important; transform: translate(-50%, -50%) scale(1) !important; opacity: 1; }
+    #employeeReceiptOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 100000; justify-content: center; align-items: center; padding: 20px; }
+    .notice-box { background: rgba(0,20,15,0.95); border: 1px solid #00ff88; border-radius: 15px; padding: 25px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 0 30px rgba(0,255,136,0.2); font-family: 'Courier New', monospace; }
     @keyframes rotateLogo { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
-      50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4); }
-      100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); }
-    }
-    @keyframes typeLetter {
-      0% { opacity: 0; transform: translateY(-10px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .commerz-logo-animated {
-      width: 110px; height: 110px; object-fit: cover; border-radius: 50%;
-      border: 3px solid #ffd700; background: #000;
-      animation: rotateLogo 6s infinite linear, pulseGlow 2s infinite ease-in-out; 
-    }
+    @keyframes pulseGlow { 0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); } 50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4); } 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.1); } }
+    .commerz-logo-animated { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid #ffd700; background: #000; animation: rotateLogo 6s infinite linear, pulseGlow 2s infinite ease-in-out; }
   </style>
 </head>
 <body>
@@ -129,7 +73,6 @@
       <div id="loginError" class="error-text" style="display:none;">Invalid ID or Password</div>
     </div>
 
-    <!-- 📡 کادر NFC Reader پایین چپ -->
     <div class="nfc-reader-box" id="nfcReaderBox" onclick="startNFCScan()">
       <span class="nfc-icon">📡</span>
       <div class="nfc-label" id="nfcStatusLabel">NFC READER</div>
@@ -137,7 +80,6 @@
     </div>
   </div>
 
-  <!-- مودال نمایش نتیجه NFC -->
   <div id="nfcResultModal">
     <div class="nfc-result-panel">
       <div class="nfc-result-title">📡 NFC CARD DATA</div>
@@ -191,9 +133,7 @@
     </div>
   </div>
 
-  <!-- 👇 MAIN APP 👇 -->
   <div id="mainApp" style="display:none; width:100%; height: 100vh; overflow: hidden; flex-direction: column;">
-    
     <div id="modeSwitchContainer" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 999;">
       <div class="mode-switch" style="position: static;">
         <button id="empModeBtn" class="mode-btn active" onclick="switchMode('employee')">👤 Employee</button>
@@ -202,8 +142,6 @@
     </div>
 
     <div style="flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; background: #000; z-index: 10;">
-      
-      <!-- کارت مجازی -->
       <div id="virtualCardContainer" style="display:none; width: 100%; max-width: 100%; margin: 10px auto 0 auto; perspective: 1000px; z-index: 100; padding: 0 10px; box-sizing: border-box;">
         <div id="virtualCard" class="card-3d" style="width: 100%; height: 220px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; border-radius: 20px; background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3); padding: 20px; box-sizing: border-box; overflow: hidden;">
           <div id="cardShine" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%); opacity: 0; pointer-events: none; transition: opacity 0.2s;"></div>
@@ -246,42 +184,20 @@
         </div>
       </div>
 
-      <!-- نوار متحرک -->
       <div class="commerz-ticker-container">
         <div class="commerz-ticker-text">
-          <div class="ticker-group">
-            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-            <span>COMMERZBANK</span>
-            <span class="ticker-star">✦</span>
-          </div>
-          <div class="ticker-group">
-            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-            <span>SECURE BANKING</span>
-            <span class="ticker-star">✦</span>
-          </div>
-          <div class="ticker-group">
-            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-            <span>COMMERZBANK</span>
-            <span class="ticker-star">✦</span>
-          </div>
-          <div class="ticker-group">
-            <img src="images/commerz-logo.jpg" alt="Logo" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'">
-            <span>SECURE BANKING</span>
-            <span class="ticker-star">✦</span>
-          </div>
+          <div class="ticker-group"><img src="images/commerz-logo.jpg" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'"><span>COMMERZBANK</span><span class="ticker-star">✦</span></div>
+          <div class="ticker-group"><img src="images/commerz-logo.jpg" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'"><span>SECURE BANKING</span><span class="ticker-star">✦</span></div>
+          <div class="ticker-group"><img src="images/commerz-logo.jpg" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'"><span>COMMERZBANK</span><span class="ticker-star">✦</span></div>
+          <div class="ticker-group"><img src="images/commerz-logo.jpg" class="ticker-logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ticker-fallback-logo\'></span>'"><span>SECURE BANKING</span><span class="ticker-star">✦</span></div>
         </div>
       </div>
     </div>
 
-    <div id="appContainer" style="flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 10px 10px 30px 10px;">
-      <!-- محتوای لیست توسط app.js در اینجا ساخته می‌شود -->
-    </div>
-
+    <div id="appContainer" style="flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 10px 10px 30px 10px;"></div>
   </div>
 
-  <div id="chatBtn" onclick="toggleChat()">
-      <img src="images/bot-icon.png" alt="Bot">
-  </div>
+  <div id="chatBtn" onclick="toggleChat()"><img src="images/bot-icon.png" alt="Bot"></div>
 
   <div id="chatBox">
     <div style="background: rgba(0,188,212,0.2); padding: 15px; border-bottom: 1px solid rgba(0,188,212,0.3); display: flex; justify-content: space-between; align-items: center;">
@@ -289,9 +205,7 @@
       <div onclick="toggleChat()" style="color: #ff5252; cursor: pointer; font-size: 20px; font-weight: bold;">×</div>
     </div>
     <div id="chatMessages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
-      <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
-        Hello! I am the Commerzbank Support Bot. How can I help you today?
-      </div>
+      <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">Hello! I am the Commerzbank Support Bot. How can I help you today?</div>
     </div>
     <div style="padding: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex;">
       <input id="chatInput" type="text" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendMessage()" style="flex: 1; padding: 10px; border-radius: 20px; border: 1px solid #333; background: #000; color: #fff; outline: none;">
@@ -301,49 +215,33 @@
 
   <script>
     // ====== CHAT STATE ======
-    let chatState = 'idle'; // idle | waiting_id | waiting_nfc | processing_nfc | final
+    let chatState = 'idle'; 
     let chatTyping = false;
 
     function toggleChat() {
       const chatBox = document.getElementById('chatBox');
-      if (chatBox.style.display === 'none' || chatBox.style.display === '') {
-        chatBox.style.display = 'flex';
-      } else {
-        chatBox.style.display = 'none';
-      }
+      if (chatBox.style.display === 'none' || chatBox.style.display === '') { chatBox.style.display = 'flex'; } 
+      else { chatBox.style.display = 'none'; }
     }
 
     function addUserMsg(text) {
       const msgContainer = document.getElementById('chatMessages');
-      msgContainer.innerHTML += `
-        <div style="background: #00bcd4; color: #000; padding: 10px; border-radius: 10px 10px 0 10px; align-self: flex-end; max-width: 85%; font-size: 13px; font-weight: 500;">
-          ${text}
-        </div>
-      `;
+      msgContainer.innerHTML += `<div style="background: #00bcd4; color: #000; padding: 10px; border-radius: 10px 10px 0 10px; align-self: flex-end; max-width: 85%; font-size: 13px; font-weight: 500;">${text}</div>`;
       msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 
     function addBotMsg(text) {
       const msgContainer = document.getElementById('chatMessages');
-      msgContainer.innerHTML += `
-        <div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px; line-height: 1.5;">
-          ${text}
-        </div>
-      `;
+      msgContainer.innerHTML += `<div style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px; line-height: 1.5;">${text}</div>`;
       msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 
     function addBotTyping(seconds, callback) {
       const msgContainer = document.getElementById('chatMessages');
       const loadingId = 'loading_' + Date.now();
-      msgContainer.innerHTML += `
-        <div id="${loadingId}" style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">
-          Typing<span style="animation: blink 1s infinite;">...</span>
-        </div>
-      `;
+      msgContainer.innerHTML += `<div id="${loadingId}" style="background: rgba(0,188,212,0.2); color: #fff; padding: 10px; border-radius: 10px 10px 10px 0; align-self: flex-start; max-width: 85%; font-size: 13px;">Typing<span style="animation: blink 1s infinite;">...</span></div>`;
       msgContainer.scrollTop = msgContainer.scrollHeight;
       chatTyping = true;
-
       setTimeout(() => {
         const el = document.getElementById(loadingId);
         if (el) el.remove();
@@ -356,110 +254,61 @@
       const input = document.getElementById('chatInput');
       const msg = input.value.trim();
       if (!msg) return;
-
-      // 🔒 در حالت waiting_nfc منتظر NFC هستیم
-      if (chatState === 'waiting_nfc') {
-        addUserMsg(msg);
-        input.value = '';
-        return;
-      }
-
-      // 🔒 در حالت processing_nfc هم هیچ جوابی نمی‌ده
-      if (chatState === 'processing_nfc') {
-        addUserMsg(msg);
-        input.value = '';
-        return;
-      }
-
+      if (chatState === 'waiting_nfc' || chatState === 'processing_nfc') { addUserMsg(msg); input.value = ''; return; }
       if (chatTyping) return;
-
       addUserMsg(msg);
       input.value = '';
       const lower = msg.toLowerCase();
 
-      // ===== STATE: IDLE =====
       if (chatState === 'idle') {
         if (lower.includes('hello') || lower.includes('hi') || lower.includes('سلام') || lower.includes('hey')) {
-          addBotTyping(1.5, () => {
-            addBotMsg("Welcome to Commerzbank App! How can I help you today?");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Welcome to Commerzbank App! How can I help you today?"); });
         } else if (lower.includes('offline') || lower.includes('closed') || lower.includes('blocked') || lower.includes('card') || lower.includes('آفلاین') || lower.includes('بسته') || lower.includes('چرا کارت') || lower.includes('why') || lower.includes('deactive')) {
           chatState = 'waiting_id';
-          addBotTyping(1.5, () => {
-            addBotMsg("Please provide your Employee ID so I can check your account status.");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Please provide your Employee ID so I can check your account status."); });
         } else {
-          addBotTyping(1.5, () => {
-            addBotMsg("Welcome to Commerzbank App! How can I help you today?");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Welcome to Commerzbank App! How can I help you today?"); });
         }
         return;
       }
 
-      // ===== STATE: WAITING FOR ID =====
       if (chatState === 'waiting_id') {
         if (/^\d{10,}$/.test(msg)) {
-          addBotTyping(5, () => {
-            chatState = 'waiting_nfc';
-            addBotMsg("Please scan your NFC card now. Tap your card on the NFC Reader at the bottom-left of the screen.");
-          });
+          addBotTyping(5, () => { chatState = 'waiting_nfc'; addBotMsg("Please scan your NFC card now. Tap your card on the NFC Reader at the bottom-left of the screen."); });
         } else {
-          addBotTyping(1.5, () => {
-            addBotMsg("❌ Invalid Employee ID. Please enter a valid numeric ID (at least 10 digits).");
-          });
+          addBotTyping(1.5, () => { addBotMsg("❌ Invalid Employee ID. Please enter a valid numeric ID (at least 10 digits)."); });
         }
         return;
       }
 
-      // ===== STATE: FINAL =====
       if (chatState === 'final') {
         if (lower.includes('thanks') || lower.includes('thank you') || lower.includes('مرسی') || lower.includes('ممنون') || lower.includes('thx')) {
-          addBotTyping(1.5, () => {
-            addBotMsg("Thank you. — Commerzbank Germany System");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Thank you. — Commerzbank Germany System"); });
         } else if (lower.includes('hello') || lower.includes('hi') || lower.includes('سلام')) {
           chatState = 'idle';
-          addBotTyping(1.5, () => {
-            addBotMsg("Welcome to Commerzbank App! How can I help you today?");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Welcome to Commerzbank App! How can I help you today?"); });
         } else {
-          addBotTyping(1.5, () => {
-            addBotMsg("Thank you. — Commerzbank Germany System");
-          });
+          addBotTyping(1.5, () => { addBotMsg("Thank you. — Commerzbank Germany System"); });
         }
         return;
       }
     }
 
-    // ====== AUTO-TRIGGER FROM NFC ======
     window.notifyBotCardScanned = function(cardText) {
       if (chatState !== 'waiting_nfc') return;
-
-      // بررسی اسم Alireza Roshandel
       const normalizedText = (cardText || '').toLowerCase().replace(/\s+/g, ' ');
       const validNames = ['alireza roshandel', 'alireza roshndel', 'علی‌رضا روشندل', 'علیرضا روشندل'];
       const isValidCard = validNames.some(name => normalizedText.includes(name));
-
       if (!isValidCard) {
-        addBotTyping(1.5, () => {
-          addBotMsg("❌ Invalid Card. This card does not belong to our system. Please use a valid Commerzbank card.");
-        });
+        addBotTyping(1.5, () => { addBotMsg("❌ Invalid Card. This card does not belong to our system. Please use a valid Commerzbank card."); });
         return;
       }
-
-      // کارت معتبر
       chatState = 'processing_nfc';
-
       addBotTyping(1.5, () => {
         addBotMsg("✅ Card validated. Please wait...");
-
         addBotTyping(10, () => {
           addBotTyping(3, () => {
-            addBotMsg(`
-              Your card has been deactivated due to the expiration of its validity date. The bank has tried to contact you multiple times by phone and has sent notifications to your email, but you were unreachable.<br><br>
-              Due to security policies, we have suspended your card and app access.<br><br>
-              Please visit your bank as soon as possible to request a new card and update your card and app.
-            `);
+            addBotMsg(`Your card has been deactivated due to the expiration of its validity date...`);
             chatState = 'final';
           });
         });
@@ -470,6 +319,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check-compat.js"></script>
   
   <script src="earth.js"></script>
   <script src="app.js"></script>
@@ -477,36 +327,9 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-          .then(registration => { console.log('ServiceWorker registration successful'); })
-          .catch(err => { console.log('ServiceWorker registration failed: ', err); });
+        navigator.serviceWorker.register('sw.js').then(registration => { console.log('ServiceWorker registration successful'); }).catch(err => { console.log('ServiceWorker registration failed: ', err); });
       });
     }
-
-    setInterval(function() {
-      var appContainer = document.getElementById('appContainer');
-      if (appContainer) {
-        appContainer.style.setProperty('padding', '10px', 'important');
-        appContainer.style.setProperty('width', '100%', 'important');
-        appContainer.style.setProperty('box-sizing', 'border-box', 'important');
-        var cards = appContainer.querySelectorAll('.card, div[class*="card"]');
-        cards.forEach(function(card) {
-          card.style.setProperty('width', '100%', 'important');
-          card.style.setProperty('max-width', '100%', 'important');
-          card.style.setProperty('margin-left', '0', 'important');
-          card.style.setProperty('margin-right', '0', 'important');
-          card.style.setProperty('box-sizing', 'border-box', 'important');
-        });
-      }
-      var virtualCard = document.getElementById('virtualCardContainer');
-      if (virtualCard) {
-        virtualCard.style.setProperty('width', '100%', 'important');
-        virtualCard.style.setProperty('max-width', '100%', 'important');
-        virtualCard.style.setProperty('padding', '0 10px', 'important');
-        virtualCard.style.setProperty('box-sizing', 'border-box', 'important');
-      }
-    }, 500);
   </script>
-
 </body>
 </html>
