@@ -15,18 +15,9 @@
         button { width: 100%; padding: 12px; background: #00c853; color: #000; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 2px; font-family: 'Courier New', monospace; }
         button.danger { background: #ff1744; color: #fff; }
         button.warning { background: #ff9800; color: #000; }
-        .toggle-switch { 
-            width: 60px; height: 30px; 
-            background: #ff5252; border-radius: 15px; 
-            cursor: pointer; position: relative; 
-            transition: all 0.3s; margin: 10px auto;
-        }
+        .toggle-switch { width: 60px; height: 30px; background: #ff5252; border-radius: 15px; cursor: pointer; position: relative; transition: all 0.3s; margin: 10px auto; }
         .toggle-switch.active { background: #00e676; }
-        .toggle-switch::after {
-            content: ''; position: absolute; top: 3px; left: 3px;
-            width: 24px; height: 24px; background: #fff; border-radius: 50%;
-            transition: all 0.3s;
-        }
+        .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; background: #fff; border-radius: 50%; transition: all 0.3s; }
         .toggle-switch.active::after { left: 33px; }
         .log { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 5px; max-height: 200px; overflow-y: auto; }
         .hidden { display: none; }
@@ -97,13 +88,14 @@
         const auth = firebase.auth();
         let allEmployees = [];
 
-        // بررسی وضعیت لاگین هنگام بارگذاری
+        // 🔐 چک کردن اینکه فقط ایمیل ادمین وارد شود
         auth.onAuthStateChanged((user) => {
-            if (user) {
+            if (user && user.email === 'dani@ils.com') {
                 document.getElementById('loginBox').style.display = 'none';
                 document.getElementById('mainPanel').classList.remove('hidden');
                 loadEmployees();
             } else {
+                if (user) auth.signOut();
                 document.getElementById('loginBox').style.display = 'flex';
                 document.getElementById('mainPanel').classList.add('hidden');
             }
@@ -113,7 +105,12 @@
             const pass = document.getElementById('adminPass').value; 
             document.getElementById('loginError').style.display = 'none';
             auth.signInWithEmailAndPassword("dani@ils.com", pass)
-                .then(() => { 
+                .then((cred) => { 
+                    if (cred.user.email !== 'dani@ils.com') {
+                        auth.signOut();
+                        document.getElementById('loginError').style.display = 'block';
+                        return;
+                    }
                     document.getElementById('loginBox').style.display = 'none'; 
                     document.getElementById('mainPanel').classList.remove('hidden'); 
                     loadEmployees(); 
@@ -150,33 +147,19 @@
             const empId = document.getElementById('autoActivationEmployee').value;
             const toggle = document.getElementById('autoToggle');
             const log = document.getElementById('autoLog');
-            
-            if (!empId) {
-                toggle.classList.remove('active');
-                log.innerHTML = 'Select an employee';
-                return;
-            }
-            
+            if (!empId) { toggle.classList.remove('active'); log.innerHTML = 'Select an employee'; return; }
             const snap = await db.ref("settings/autoActivation/" + empId).once("value");
             const isOn = snap.val() === true;
-            
-            if (isOn) {
-                toggle.classList.add('active');
-                log.innerHTML = `🟢 AUTO: ON - ID: ${empId}`;
-            } else {
-                toggle.classList.remove('active');
-                log.innerHTML = `🔴 AUTO: OFF - ID: ${empId}`;
-            }
+            if (isOn) { toggle.classList.add('active'); log.innerHTML = `🟢 AUTO: ON - ID: ${empId}`; } 
+            else { toggle.classList.remove('active'); log.innerHTML = `🔴 AUTO: OFF - ID: ${empId}`; }
         }
 
         async function toggleAutoActivation() {
             const empId = document.getElementById('autoActivationEmployee').value;
             if (!empId) { alert('❌ Select employee first!'); return; }
-            
             const toggle = document.getElementById('autoToggle');
             const log = document.getElementById('autoLog');
             const isActive = toggle.classList.contains('active');
-            
             if (isActive) {
                 toggle.classList.remove('active');
                 await db.ref("settings/autoActivation/" + empId).set(false);
@@ -184,8 +167,7 @@
             } else {
                 toggle.classList.add('active');
                 await db.ref("settings/autoActivation/" + empId).set(true);
-                const now = Date.now();
-                const duration = 2 * 60 * 1000;
+                const now = Date.now(), duration = 2 * 60 * 1000;
                 await db.ref("lineActivations/" + empId).set({ empId, startTime: now, duration, endTime: now + duration, active: true, startedAt: new Date().toISOString() });
                 await db.ref("employees/" + empId + "/activationInProgress").set(true);
                 log.innerHTML = `🟢 AUTO: ON - ID: ${empId} | ⏰ 2 min activation STARTED!`;
@@ -242,19 +224,8 @@
             const empId = document.getElementById('noticeEmployee').value;
             const profit = parseFloat(document.getElementById('profitAmount').value);
             const tax = parseFloat(document.getElementById('taxAmount').value);
-            
-            if (!empId || isNaN(profit) || isNaN(tax)) { 
-                alert('❌ Fill all fields!'); 
-                return; 
-            }
-            
-            await db.ref("employees/" + empId + "/notice").set({
-                profit: profit,
-                tax: tax,
-                date: new Date().toISOString(),
-                active: true
-            });
-            
+            if (!empId || isNaN(profit) || isNaN(tax)) { alert('❌ Fill all fields!'); return; }
+            await db.ref("employees/" + empId + "/notice").set({ profit, tax, date: new Date().toISOString(), active: true });
             document.getElementById('noticeLog').innerHTML = `<div style="color:#00ff88;">✅ NOTICE SENT!<br>Employee: ${empId}<br>Profit: €${profit.toLocaleString()}<br>Tax: €${tax.toLocaleString()}</div>`;
         }
 
