@@ -17,6 +17,18 @@ const db = window.db;
 const auth = firebase.auth();
 
 // ==========================================
+// APP CHECK (فعلاً کامنت - بعد از رفع خطا فعال کن)
+// ==========================================
+/*
+try {
+  const appCheck = firebase.appCheck();
+  appCheck.activate('6Le_QiAuAAAAN3am1Kw95dNIlHxyVWdlEL-rnWa', true);
+} catch (e) {
+  console.warn('App Check not initialized:', e);
+}
+*/
+
+// ==========================================
 // DATABASE
 // ==========================================
 async function loadEmployeesFromDatabase() {
@@ -44,45 +56,16 @@ window.currentEmployeeId = null;
 // ==========================================
 async function addEmployee() {
   if (!window.isAdmin) { alert("⛔ Only admin can add employees."); return; }
-
   const password = prompt("Enter password for new employee (min 6 chars):", "123456");
   if (!password || password.length < 6) { alert("❌ Password must be at least 6 characters!"); return; }
-
   const newId = Date.now().toString();
   const email = newId + "@ils.com";
-
   const newEmp = {
-    id: newId,
-    password: password,
-    email: email,
-    passport: "",
-    name: "",
-    salary: 0,
-    balance: 0,
-    iban: "",
-    cardNumber: "",
-    account: "",
-    expiry: "",
-    ccv2: "",
-    zip: "",
-    phone: "",
-    Bank: "",
-    birthDate: "",
-    documents: {
-      lineEnabled: false,
-      lineLocked: false,
-      lineCode: "--------------------",
-      expiryStart: Date.now(),
-      stopCPU: false,
-      stopRAM: false,
-      stopNetwork: false,
-      stopLogs: false,
-      stopMovement: false,
-      stopSignal: false,
-      stopSignalBar: false
-    }
+    id: newId, password: password, email: email,
+    passport: "", name: "", salary: 0, balance: 0, iban: "", cardNumber: "",
+    account: "", expiry: "", ccv2: "", zip: "", phone: "", Bank: "", birthDate: "",
+    documents: { lineEnabled: false, lineLocked: false, lineCode: "--------------------", expiryStart: Date.now(), stopCPU: false, stopRAM: false, stopNetwork: false, stopLogs: false, stopMovement: false, stopSignal: false, stopSignalBar: false }
   };
-
   try {
     await db.ref("employees/" + newId).set(newEmp);
     await loadEmployeesFromDatabase();
@@ -140,13 +123,10 @@ function showCustomAlert(message, title = 'INTERNATIONAL LINE SYSTEM') {
   document.getElementById('alertMessage').textContent = message;
   document.getElementById('customAlertOverlay').style.display = 'flex';
 }
-function closeCustomAlert() {
-  document.getElementById('customAlertOverlay').style.display = 'none';
-}
+function closeCustomAlert() { document.getElementById('customAlertOverlay').style.display = 'none'; }
 window.alert = function(msg) { showCustomAlert(msg); };
 
 let splashChecked = false;
-
 async function showSplashScreen() { 
   if (window.SKIP_SPLASH) return; 
   return new Promise((resolve) => { 
@@ -223,7 +203,7 @@ function startSplashAnimation(resolve) {
 }
 
 // ==========================================
-// LOGIN (Employee Read-Only / Admin Auth)
+// LOGIN
 // ==========================================
 async function handleLogin() {
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; }
@@ -232,11 +212,15 @@ async function handleLogin() {
   const error = document.getElementById('loginError');
   if (!id || !pass) { error.style.display = 'block'; return; }
   
-  // 🔐 ورود ادمین به Firebase Auth
-  if (id === 'dani' && pass === '19831983') {
+  // 🔐 ورود ادمین (بدون رمز هاردکد - رمز از اینپوت خوانده می‌شود)
+  if (id === 'dani') {
     try {
-      await auth.signInWithEmailAndPassword("dani@ils.com", "19831983");
-    } catch(e) { console.error("Admin auth error:", e); showCustomAlert('❌ Admin authentication failed.', 'AUTH ERROR'); return; }
+      await auth.signInWithEmailAndPassword("dani@ils.com", pass);
+    } catch(e) { 
+      console.error("Admin auth error:", e); 
+      showCustomAlert('❌ Admin authentication failed.', 'AUTH ERROR'); 
+      return; 
+    }
     currentMode = 'admin';
     window.isAdmin = true;
     document.getElementById('loginOverlay').style.display = 'none';
@@ -244,7 +228,7 @@ async function handleLogin() {
     return;
   }
   
-  // 👤 ورود کارمند (فقط خواندن)
+  // 👤 ورود کارمند
   try {
     const snap = await db.ref("employees").once("value");
     const list = snap.val();
@@ -254,7 +238,6 @@ async function handleLogin() {
     if (!emp) { error.style.display = 'block'; return; }
     if (emp.password && emp.password !== pass) { error.style.display = 'block'; return; }
 
-    // اتصال ناشناس برای عبور از قانون auth != null
     try {
       if (!auth.currentUser) await auth.signInAnonymously();
     } catch (e) { console.error('Anonymous auth failed:', e); }
@@ -275,7 +258,6 @@ async function handleLogin() {
 // ========== OTP ==========
 function showOTPOverlay() { document.getElementById('otpOverlay').style.display = 'flex'; generateOTP(); startOTPTimer(); for (let i = 1; i <= 6; i++) { document.getElementById('otp' + i).value = ''; } document.getElementById('otp1').focus(); document.getElementById('otpError').style.display = 'none'; }
 function generateOTP() { currentOTP = String(Math.floor(100000 + Math.random() * 900000)); const notif = document.getElementById('otpNotification'), notifCode = document.getElementById('otpNotificationCode'); notifCode.textContent = currentOTP; notif.style.display = 'block'; setTimeout(() => { notif.classList.add('show'); }, 100); setTimeout(() => { notif.classList.remove('show'); setTimeout(() => { notif.style.display = 'none'; }, 600); }, 5000); }
-
 function verifyOTP() { 
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; } 
   let entered = ''; 
@@ -304,11 +286,10 @@ function verifyOTP() {
           if (typeof listenForEmployeeNotice === 'function') listenForEmployeeNotice();
         } 
         showCustomAlert('✅ Access Granted', 'INTERNATIONAL LINE SYSTEM'); 
-      }, 3000); 
-    }, 7000); 
+      }, 2500); 
+    }, 5000); 
   } else { document.getElementById('otpError').style.display = 'block'; } 
 }
-
 function otpAutoFocus(input) { if (input.value.length === 1 && input.nextElementSibling) input.nextElementSibling.focus(); }
 function hideLoadingOverlay() { document.getElementById('loadingOverlay').style.display = 'none'; }
 function startOTPTimer() { otpSecondsLeft = 30; document.getElementById('resendBtn').disabled = true; document.getElementById('otpTimer').textContent = '⏳ ' + otpSecondsLeft + 's'; clearInterval(otpTimerInterval); otpTimerInterval = setInterval(() => { otpSecondsLeft--; document.getElementById('otpTimer').textContent = '⏳ ' + otpSecondsLeft + 's'; if (otpSecondsLeft <= 0) { clearInterval(otpTimerInterval); document.getElementById('resendBtn').disabled = false; document.getElementById('otpTimer').textContent = ''; } }, 1000); }
@@ -319,7 +300,12 @@ function showWelcomeOverlay() { const el = document.getElementById('welcomeOverl
 function hideWelcomeOverlay() { document.getElementById('welcomeOverlay').style.display = 'none'; }
 function formatNumber(num) { if (num === undefined || num === null) return '0'; return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function row(icon, label, value) { return `<div class="field"><div class="field-label">${icon} ${label}</div><div class="field-value">${value}</div></div>`; }
-function adminInput(icon, label, name, currentValue) { return `<div class="admin-field"><label>${icon} ${label}</label><input class="admin-input" name="${name}" value="${currentValue}" /></div>`; }
+
+// ✅ اصلاح undefined
+function adminInput(icon, label, name, currentValue) {
+  const safeValue = (currentValue === undefined || currentValue === null) ? '' : currentValue;
+  return `<div class="admin-field"><label>${icon} ${label}</label><input class="admin-input" name="${name}" value="${safeValue}" /></div>`;
+}
 
 async function toggleLine(empId) { 
   if (!window.isAdmin) { alert("⛔ Only admin can change line status."); return; }
@@ -339,13 +325,8 @@ function listenForEmployeeNotice() {
             overlay.style.display = "flex";
             document.getElementById("empNoticeProfit").innerText = "€" + noticeData.profit.toLocaleString();
             document.getElementById("empNoticeTax").innerText = "€" + noticeData.tax.toLocaleString();
-            if (noticeData.date) {
-                const dateObj = new Date(noticeData.date);
-                document.getElementById("empNoticeDate").innerText = dateObj.toLocaleString();
-            }
-        } else {
-            overlay.style.display = "none";
-        }
+            if (noticeData.date) { const dateObj = new Date(noticeData.date); document.getElementById("empNoticeDate").innerText = dateObj.toLocaleString(); }
+        } else { overlay.style.display = "none"; }
     });
 }
 
@@ -362,7 +343,6 @@ function initVirtualCard() {
     const card = document.getElementById('virtualCard');
     const shine = document.getElementById('cardShine');
     if (!cardContainer || !card) return;
-
     if (!window.isAdmin && currentUser && currentUser.emp) {
         cardContainer.style.display = 'block';
         const emp = currentUser.emp;
@@ -372,7 +352,6 @@ function initVirtualCard() {
         document.getElementById('vCardExpiry').innerText = emp.expiry || "MM/YY";
         document.getElementById('vCardCvv').innerText = emp.ccv2 || "***";
     }
-
     function handleMove(e) {
         const rect = card.getBoundingClientRect();
         let x, y;
@@ -387,12 +366,10 @@ function initVirtualCard() {
         shine.style.background = `radial-gradient(circle at ${shineX}% ${shineY}%, rgba(255,255,255,0.6) 0%, transparent 60%)`;
         shine.style.opacity = '1';
     }
-
     function handleLeave() {
         card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
         shine.style.opacity = '0';
     }
-
     card.addEventListener('mousemove', handleMove);
     card.addEventListener('mouseleave', handleLeave);
     card.addEventListener('touchmove', handleMove);
@@ -409,19 +386,13 @@ function openSettingsPanel() {
         const pi = document.getElementById('profileId'); if (pi) pi.innerText = "ID: " + currentUser.emp.id;
     }
 }
-
 function toggleSettings() {
     const overlay = document.getElementById('settingsOverlay');
     if (!overlay) return;
     if (overlay.style.display === 'flex') { overlay.style.display = 'none'; } else { overlay.style.display = 'flex'; }
 }
-
-async function changePassword() {
-    alert("⛔ Password change is restricted. Please contact admin.");
-}
-
+async function changePassword() { alert("⛔ Password change is restricted. Please contact admin."); }
 function toggleDarkMode() { alert("Theme toggled! (Feature in development)"); }
-
 function logoutUser() {
     if (confirm("Are you sure you want to logout?")) {
         auth.signOut().catch(e => console.error(e));
@@ -450,13 +421,10 @@ function openLinePage(empId) {
   const cardNumber = emp.cardNumber || ''; 
   const balance = emp.balance || 0; 
   const formattedBalance = Number(balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, ''); 
-  
   const overlay = document.createElement('div'); 
   overlay.id = 'lineOverlay'; 
   overlay.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:9999;overflow-y:auto;color:#00ff88;font-family:'Courier New',monospace;"; 
-  
-  overlay.innerHTML = `<div style="position:relative;padding:15px;"><button onclick="closeLinePage()" style="position:sticky;top:10px;float:right;z-index:10;background:#ff1744;color:white;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">← Back</button><div style="clear:both;"></div><div class="scan"></div><div class="access">ACCESS GRANTED</div><div style="position:relative;z-index:2;padding:15px 15px 0 15px;"><div class="employee-info-card"><div class="emp-card-header"><div class="emp-avatar"><i class="fas fa-user-circle"></i></div><div class="emp-name-title"><div class="emp-fullname"><span class="blink-dot"></span> ${fullName}</div><div class="emp-badge blink">● ONLINE</div></div><div style="font-size:20px;font-weight:700;color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.2);">€${formattedBalance}</div></div><div class="emp-info-grid-vertical">${currentMode === 'admin' ? `<div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-passport"></i> Passport</span><input id="passportEdit" type="text" value="${passport}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-barcode"></i> Line Code</span><input id="lineCodeEditTop" type="text" value="${lineCode}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-phone"></i> Phone</span><input id="phoneEdit" type="text" value="${phone}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-credit-card"></i> Card Number</span><input id="cardEdit" type="text" value="${cardNumber}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div>` : `<div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-passport"></i> Passport</span><span class="emp-info-value">${passport}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-barcode"></i> Line Code</span><span class="emp-info-value" style="font-family:monospace;letter-spacing:1px;word-break:break-all;">${lineCode||'—'}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-phone"></i> Phone</span><span class="emp-info-value">${phone}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-credit-card"></i> Card Number</span><span class="emp-info-value" style="font-family:monospace;letter-spacing:2px;word-break:break-all;">${cardNumber||'—'}</span></div>`}</div></div></div><div class="dashboard" style="position:relative;z-index:1;padding-top:5px;"><div class="cyber-panel"><div class="cyber-title"><span class="blink-dot"></span> NETWORK ${emp.documents.Codeline||"Hanover 5690"}</div><div style="margin:6px 0;">ASIA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">EUROPE: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">AMERICA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">AFRICA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div></div><div class="cyber-panel"><div style="font-size:12px;opacity:.7;" class="blink-label">START DATE</div><input id="startDate" type="text" ${currentMode==='admin'?"":"readonly"} value="${new Date(start).toISOString().split('T')[0]}" style="width:100%;margin-bottom:10px;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;"><div style="font-size:12px;opacity:.7;" class="blink-label">END DATE</div><input id="endDate" type="text" ${currentMode==='admin'?"":"readonly"} value="${new Date(end).toISOString().split('T')[0]}" style="width:100%;margin-bottom:10px;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;"><div style="font-size:12px;opacity:.7;" class="blink-label">LINE CODE</div><input id="lineCodeEdit" ${currentMode==='admin'?"":"disabled"} value="${emp.documents.lineCode||''}" style="width:100%;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;font-size:14px;margin-bottom:10px;">${currentMode==='admin'?`<button onclick="saveLineData('${emp.id}')" style="width:100%;background:#009944;color:white;border:none;padding:10px;border-radius:8px;font-size:15px;font-weight:bold;margin-bottom:8px;cursor:pointer;">💾 SAVE</button><button onclick="toggleNetwork('${emp.id}')" style="width:100%;background:#9c27b0;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ NETWORK ${emp.documents.stopNetwork?'RESUME':'STOP'}</button><button onclick="toggleLogs('${emp.id}')" style="width:100%;background:#f44336;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ LOG ${emp.documents.stopLogs?'RESUME':'STOP'}</button><button onclick="toggleMovement('${emp.id}')" style="width:100%;background:#e91e63;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ MOVEMENT ${emp.documents.stopMovement?'RESUME':'STOP'}</button><button onclick="toggleSignal('${emp.id}')" style="width:100%;background:#3f51b5;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">📡 SIGNAL ${emp.documents.stopSignal?'RESUME':'STOP'}</button><button onclick="toggleSignalBar('${emp.id}')" style="width:100%;background:#e91e63;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">📊 SIGNAL BAR ${emp.documents.stopSignalBar?'RESUME':'STOP'}</button><button onclick="closeLinePage()" style="width:100%;background:#333;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">🔙 BACK</button>`:`<div class="cyber-panel mini-monitor"><div class="cyber-title"><span class="blink-dot"></span> EMPLOYEE STATUS</div><div class="status-line">ACCESS <span style="color:#00ff88;">GRANTED</span></div><div class="status-line">SECURITY <span style="color:#00ff88;" class="blink">ACTIVE</span></div><div class="status-line">SESSION <span id="sessionTime">00:00:00</span></div><div class="status-line">SIGNAL <span id="signalValue">100%</span></div><div class="signal-bar"><div id="signalFill"></div></div></div>`}</div><div class="led"></div></div>`; 
-  
+  overlay.innerHTML = `<div style="position:relative;padding:15px;"><button onclick="closeLinePage()" style="position:sticky;top:10px;float:right;z-index:10;background:#ff1744;color:white;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">← Back</button><div style="clear:both;"></div><div class="scan"></div><div class="access">ACCESS GRANTED</div><div style="position:relative;z-index:2;padding:15px 15px 0 15px;"><div class="employee-info-card"><div class="emp-card-header"><div class="emp-avatar"><i class="fas fa-user-circle"></i></div><div class="emp-name-title"><div class="emp-fullname"><span class="blink-dot"></span> ${fullName}</div><div class="emp-badge blink">● ONLINE</div></div><div style="font-size:20px;font-weight:700;color:#00ff88;">€${formattedBalance}</div></div><div class="emp-info-grid-vertical">${currentMode === 'admin' ? `<div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-passport"></i> Passport</span><input id="passportEdit" type="text" value="${passport}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-barcode"></i> Line Code</span><input id="lineCodeEditTop" type="text" value="${lineCode}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-phone"></i> Phone</span><input id="phoneEdit" type="text" value="${phone}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-credit-card"></i> Card Number</span><input id="cardEdit" type="text" value="${cardNumber}" style="background:rgba(0,20,10,0.8);border:1px solid #00ff88;color:#00ff88;padding:8px;width:100%;font-family:monospace;border-radius:4px;"></div>` : `<div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-passport"></i> Passport</span><span class="emp-info-value">${passport}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-barcode"></i> Line Code</span><span class="emp-info-value" style="font-family:monospace;letter-spacing:1px;word-break:break-all;">${lineCode||'—'}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-phone"></i> Phone</span><span class="emp-info-value">${phone}</span></div><div class="emp-info-item"><span class="emp-info-label"><span class="blink-dot"></span> <i class="fas fa-credit-card"></i> Card Number</span><span class="emp-info-value" style="font-family:monospace;letter-spacing:2px;word-break:break-all;">${cardNumber||'—'}</span></div>`}</div></div></div><div class="dashboard" style="position:relative;z-index:1;padding-top:5px;"><div class="cyber-panel"><div class="cyber-title"><span class="blink-dot"></span> NETWORK ${emp.documents.Codeline||"Hanover 5690"}</div><div style="margin:6px 0;">ASIA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">EUROPE: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">AMERICA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div><div style="margin:6px 0;">AFRICA: <span class="online-blink blink">${emp.documents.stopNetwork?"STOPPED":"ONLINE"}</span></div></div><div class="cyber-panel"><div style="font-size:12px;opacity:.7;" class="blink-label">START DATE</div><input id="startDate" type="text" ${currentMode==='admin'?"":"readonly"} value="${new Date(start).toISOString().split('T')[0]}" style="width:100%;margin-bottom:10px;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;"><div style="font-size:12px;opacity:.7;" class="blink-label">END DATE</div><input id="endDate" type="text" ${currentMode==='admin'?"":"readonly"} value="${new Date(end).toISOString().split('T')[0]}" style="width:100%;margin-bottom:10px;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;"><div style="font-size:12px;opacity:.7;" class="blink-label">LINE CODE</div><input id="lineCodeEdit" ${currentMode==='admin'?"":"disabled"} value="${emp.documents.lineCode||''}" style="width:100%;background:${currentMode==='admin'?'#001f12':'transparent'};border:${currentMode==='admin'?'1px solid #00ff88':'none'};outline:none;color:#00ff88;padding:6px;font-size:14px;margin-bottom:10px;">${currentMode==='admin'?`<button onclick="saveLineData('${emp.id}')" style="width:100%;background:#009944;color:white;border:none;padding:10px;border-radius:8px;font-size:15px;font-weight:bold;margin-bottom:8px;cursor:pointer;">💾 SAVE</button><button onclick="toggleNetwork('${emp.id}')" style="width:100%;background:#9c27b0;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ NETWORK ${emp.documents.stopNetwork?'RESUME':'STOP'}</button><button onclick="toggleLogs('${emp.id}')" style="width:100%;background:#f44336;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ LOG ${emp.documents.stopLogs?'RESUME':'STOP'}</button><button onclick="toggleMovement('${emp.id}')" style="width:100%;background:#e91e63;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">⏸ MOVEMENT ${emp.documents.stopMovement?'RESUME':'STOP'}</button><button onclick="toggleSignal('${emp.id}')" style="width:100%;background:#3f51b5;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">📡 SIGNAL ${emp.documents.stopSignal?'RESUME':'STOP'}</button><button onclick="toggleSignalBar('${emp.id}')" style="width:100%;background:#e91e63;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">📊 SIGNAL BAR ${emp.documents.stopSignalBar?'RESUME':'STOP'}</button><button onclick="closeLinePage()" style="width:100%;background:#333;color:white;border:none;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;">🔙 BACK</button>`:`<div class="cyber-panel mini-monitor"><div class="cyber-title"><span class="blink-dot"></span> EMPLOYEE STATUS</div><div class="status-line">ACCESS <span style="color:#00ff88;">GRANTED</span></div><div class="status-line">SECURITY <span style="color:#00ff88;" class="blink">ACTIVE</span></div><div class="status-line">SESSION <span id="sessionTime">00:00:00</span></div><div class="status-line">SIGNAL <span id="signalValue">100%</span></div><div class="signal-bar"><div id="signalFill"></div></div></div>`}</div><div class="led"></div></div>`; 
   document.body.appendChild(overlay); 
   setTimeout(() => { startSessionTimer(); }, 100); 
 }
@@ -481,47 +449,23 @@ function startSessionTimer() { if (window.sessionInterval) clearInterval(window.
 function renderCard(emp, isAdmin) {
   const docs = emp.documents || {};
   let fieldsHtml = '';
-  
   if (isAdmin) {
     fieldsHtml = `${adminInput("🆔","ID","id",emp.id)}${adminInput("📘","Passport","passport",emp.passport)}${adminInput("👤","Name","name",emp.name)}${adminInput("💰","Salary","salary",emp.salary)}${adminInput("💵","Balance","balance",emp.balance)}${adminInput("🏦","IBAN","iban",emp.iban)}${adminInput("💳","Card Number","cardNumber",emp.cardNumber)}${adminInput("📁","Account","account",emp.account)}${adminInput("📅","Expiry","expiry",emp.expiry)}${adminInput("🔐","CCV2","ccv2",emp.ccv2)}${adminInput("📍","ZIP","zip",emp.zip)}${adminInput("📱","Phone","phone",emp.phone)}${adminInput("🏦","Bank","Bank",emp.Bank||"")}${adminInput("🔑","Password","password",emp.password||"123456")}`;
   } else {
     const balanceDisplay = (emp && emp.activationInProgress) ? "€0.00 (Processing...)" : formatNumber(emp ? emp.balance || 0 : 0);
     const expiryDisplay = (emp && emp.activationInProgress) ? "0000/00/00 (Processing...)" : (emp.expiry || "0000/00/00");
-    
-    const glassRow = (icon, label, value) => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.15);">
-        <div style="color:rgba(0,0,0,0.7); font-size:13px; font-weight:bold; letter-spacing:1px;">${icon} ${label}</div>
-        <div style="color:#000000; font-size:14px; font-weight:bold; font-family:'Courier New', monospace;">${value}</div>
-      </div>
-    `;
-
-    fieldsHtml = `
-      ${glassRow("🆔","ID",emp.id)}
-      ${glassRow("📘","Passport",emp.passport)}
-      ${glassRow("👤","Name",emp.name)}
-      ${glassRow("💰","Salary",formatNumber(emp.salary))}
-      ${glassRow("💵","Balance",balanceDisplay)}
-      ${glassRow("📅","Expiry",expiryDisplay)}
-      ${glassRow("🏦","IBAN",emp.iban)}
-      ${glassRow("💳","Card Number",emp.cardNumber)}
-      ${glassRow("📁","Account",emp.account)}
-      ${glassRow("🔐","CCV2",emp.ccv2)}
-      ${glassRow("📍","ZIP",emp.zip)}
-      ${glassRow("📱","Phone",emp.phone)}
-      ${glassRow("🏦","Bank",emp.Bank||"-")}
-    `;
+    const glassRow = (icon, label, value) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.15);"><div style="color:rgba(0,0,0,0.7); font-size:13px; font-weight:bold; letter-spacing:1px;">${icon} ${label}</div><div style="color:#000000; font-size:14px; font-weight:bold; font-family:'Courier New', monospace;">${value}</div></div>`;
+    fieldsHtml = `${glassRow("🆔","ID",emp.id)}${glassRow("📘","Passport",emp.passport)}${glassRow("👤","Name",emp.name)}${glassRow("💰","Salary",formatNumber(emp.salary))}${glassRow("💵","Balance",balanceDisplay)}${glassRow("📅","Expiry",expiryDisplay)}${glassRow("🏦","IBAN",emp.iban)}${glassRow("💳","Card Number",emp.cardNumber)}${glassRow("📁","Account",emp.account)}${glassRow("🔐","CCV2",emp.ccv2)}${glassRow("📍","ZIP",emp.zip)}${glassRow("📱","Phone",emp.phone)}${glassRow("🏦","Bank",emp.Bank||"-")}`;
   }
-  
   let lineHtml = '', adminButtons = '';
   if (isAdmin) {
     lineHtml = `<button class="line-btn ${docs.lineEnabled?'active':'inactive'}" onclick="toggleLine('${emp.id}')">${docs.lineEnabled?'🟢 Active':'🔴 Inactive'}</button>`;
     adminButtons = `<div class="btn-group"><button class="btn btn-save" onclick="saveEmployee('${emp.id}')">💾 Save</button><button class="btn btn-delete" onclick="deleteEmployee('${emp.id}')">🗑 Delete</button></div>`;
   } else {
     const lineStatus = docs.lineEnabled ? '🟢 LINE ACTIVE' : (emp.activationInProgress ? '⏳ ACTIVATING...' : '🔴 LINE INACTIVE');
-    lineHtml = `<div class="line-status" style="background:rgba(0,0,0,0.1); border:1px solid rgba(0,0,0,0.3); color:#000; padding:10px; border-radius:10px; text-align:center; font-weight:bold; font-size:14px; box-shadow:0 0 10px rgba(0,0,0,0.1);"><span>${lineStatus}</span></div>`;
+    lineHtml = `<div class="line-status" style="background:rgba(0,0,0,0.1); border:1px solid rgba(0,0,0,0.3); color:#000; padding:10px; border-radius:10px; text-align:center; font-weight:bold; font-size:14px;"><span>${lineStatus}</span></div>`;
   }
-  
-  return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
+  return `<div class="card" style="background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #B8860B 100%); border-radius: 20px; padding: 20px 18px; margin-bottom: 20px; border: 1px solid #b8860b; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" id="${isAdmin?'admin-card-'+emp.id:''}">${fieldsHtml}${adminButtons}<div class="line-section" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.15); padding-top:12px;">${lineHtml}</div></div>`;
 }
 
 window.checkLineActivation = async function(empId) {
